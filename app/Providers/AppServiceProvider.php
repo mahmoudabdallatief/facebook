@@ -4,17 +4,23 @@ namespace App\Providers;
 
 use App\Models\Comment;
 use App\Models\Conversation;
+use App\Models\Friendship;
 use App\Models\Group;
 use App\Models\GroupMember;
+use App\Models\Message;
 use App\Models\Page;
 use App\Models\PageMember;
 use App\Models\Post;
 use App\Policies\CommentPolicy;
+use App\Policies\ConversationPolicy;
+use App\Policies\FriendshipPolicy;
 use App\Policies\GroupMemberPolicy;
 use App\Policies\GroupPolicy;
+use App\Policies\MessagePolicy;
 use App\Policies\PageMemberPolicy;
 use App\Policies\PagePolicy;
 use App\Policies\PostPolicy;
+use App\Policies\UserBlockPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -41,6 +47,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(PageMember::class, PageMemberPolicy::class);
         Gate::policy(Group::class, GroupPolicy::class);
         Gate::policy(GroupMember::class, GroupMemberPolicy::class);
+        Gate::policy(Message::class, MessagePolicy::class);
+        Gate::policy(Conversation::class, ConversationPolicy::class);
+        Gate::policy(Friendship::class, FriendshipPolicy::class);
+        Gate::policy(UserBlock::class, UserBlockPolicy::class);
 
         Broadcast::routes(['middleware' => ['auth']]);
 

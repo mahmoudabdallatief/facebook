@@ -1,4 +1,3 @@
-<div class="space-y-2">
     @forelse($notifications as $n)
         @php
             $d = $n->data;
@@ -54,4 +53,3 @@
     @empty
         <p class="text-gray-500 dark:text-gray-400">{{ __('app.no_notifications') }}</p>
     @endforelse
-</div>

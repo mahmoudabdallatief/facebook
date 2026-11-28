@@ -271,6 +271,7 @@ return [
     'pages_subtitle' => 'اكتشف الصفحات وتابع marcas المفضلة لديك.',
     'page' => 'الصفحة',
     'groups' => 'المجموعات',
+    'group' => 'مجموعة',
     'groups_subtitle' => 'انضم إلى مجموعات تهتم بنفس اهتماماتك.',
     'create_page' => 'إنشاء صفحة',
     'create_group' => 'إنشاء مجموعة',

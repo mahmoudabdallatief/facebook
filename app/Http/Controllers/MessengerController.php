@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Events\MessageRead;
 use App\Events\MessageTyping;
-use Illuminate\Http\{JsonResponse, Request};
+use App\Models\Conversation;
+use App\Models\Friendship;
+use App\Models\Message;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-use App\Models\{Conversation, Friendship, Message, User};
 class MessengerController extends Controller
 {
     public function index(Request $request): View
@@ -63,6 +67,7 @@ class MessengerController extends Controller
 
         $conversations->getCollection()->transform(function ($conversation) use ($user) {
             $conversation->other_user = $conversation->otherUser($user);
+
             return $conversation;
         });
 
@@ -110,6 +115,7 @@ class MessengerController extends Controller
 
         $conversations->getCollection()->transform(function ($conversation) use ($user) {
             $conversation->other_user = $conversation->otherUser($user);
+
             return $conversation;
         });
 
@@ -133,10 +139,7 @@ class MessengerController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         $conversation->loadMissing(['userOne', 'userTwo']);
         $this->assertNotBlocked($user, $conversation->otherUser($user));
@@ -199,7 +202,7 @@ class MessengerController extends Controller
             return response()->json(['users' => []]);
         }
 
-        $relatedIds = \App\Models\Friendship::query()
+        $relatedIds = Friendship::query()
             ->where('user_id', $user->id)
             ->orWhere('friend_id', $user->id)
             ->get()
@@ -229,14 +232,11 @@ class MessengerController extends Controller
         return response()->json(['count' => $count]);
     }
 
-    public function conversationItem(Request $request, Conversation $conversation): \Illuminate\View\View
+    public function conversationItem(Request $request, Conversation $conversation): View
     {
         $user = $request->user();
 
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         $conversation->loadMissing(['userOne', 'userTwo']);
         $this->assertNotBlocked($user, $conversation->otherUser($user));
@@ -260,10 +260,7 @@ class MessengerController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         $conversation->loadMissing(['userOne', 'userTwo']);
         $this->assertNotBlocked($user, $conversation->otherUser($user));
@@ -329,10 +326,7 @@ class MessengerController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         $conversation->loadMissing(['userOne', 'userTwo']);
         $this->assertNotBlocked($user, $conversation->otherUser($user));
@@ -349,10 +343,7 @@ class MessengerController extends Controller
     public function presence(Request $request, Conversation $conversation): JsonResponse
     {
         $user = $request->user();
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         $conversation->loadMissing(['userOne', 'userTwo']);
         $this->assertNotBlocked($user, $conversation->otherUser($user));
@@ -370,10 +361,7 @@ class MessengerController extends Controller
     public function leavePresence(Request $request, Conversation $conversation): JsonResponse
     {
         $user = $request->user();
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         $conversation->loadMissing(['userOne', 'userTwo']);
         $this->assertNotBlocked($user, $conversation->otherUser($user));

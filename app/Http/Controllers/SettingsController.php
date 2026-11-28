@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Friendship, User, UserBlock};
+use App\Models\Friendship;
+use App\Models\MessageMedia;
+use App\Models\PostMedia;
+use App\Models\User;
+use App\Models\UserBlock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -76,12 +80,14 @@ class SettingsController extends Controller
         ]);
 
         $target = User::query()
-            ->where(function ($q) use ($validated, $user): void {
+            ->where(function ($q) use ($validated): void {
                 $q->where('email', $validated['identifier'])
-                  ->orWhere('name', 'like', '%'.$validated['identifier'].'%');
+                    ->orWhere('name', 'like', '%'.$validated['identifier'].'%');
             })
             ->where('id', '!=', $user->id)
             ->first();
+
+        $this->authorize('create', UserBlock::class);
 
         $alreadyBlocked = $target !== null && $user->hasBlocked($target);
 
@@ -125,6 +131,8 @@ class SettingsController extends Controller
             return back()->with('status', __('app.cannot_block_self'));
         }
 
+        $this->authorize('create', UserBlock::class);
+
         if ($authUser->hasBlocked($user)) {
             return back()->with('status', __('app.user_already_blocked'));
         }
@@ -151,6 +159,9 @@ class SettingsController extends Controller
         $authUser = auth()->user();
 
         $block = $authUser->blocks()->where('blocked_user_id', $user->id)->first();
+
+        $this->authorize('delete', $block);
+
         $wereFriends = (bool) ($block?->were_friends ?? false);
 
         $authUser->blocks()->where('blocked_user_id', $user->id)->delete();
@@ -172,6 +183,9 @@ class SettingsController extends Controller
         ]);
 
         $block = $authUser->blocks()->where('blocked_user_id', $validated['blocked_user_id'])->first();
+
+        $this->authorize('delete', $block);
+
         $wereFriends = (bool) ($block?->were_friends ?? false);
 
         $authUser->blocks()->where('blocked_user_id', $validated['blocked_user_id'])->delete();
@@ -232,9 +246,9 @@ class SettingsController extends Controller
         }
 
         $postIds = $user->posts()->pluck('id');
-        $files = $files->merge(\App\Models\PostMedia::query()
+        $files = $files->merge(PostMedia::query()
             ->whereIn('post_id', $postIds)->whereNotNull('path')->get(['disk', 'path']));
-        $files = $files->merge(\App\Models\MessageMedia::query()
+        $files = $files->merge(MessageMedia::query()
             ->where('user_id', $user->id)->whereNotNull('path')->get(['disk', 'path']));
 
         foreach ([$user->pages()->get(), $user->groups()->get()] as $ownedEntities) {
@@ -247,16 +261,16 @@ class SettingsController extends Controller
             }
         }
 
-        $deleted = DB::transaction(function () use ($user): int {
+        $deleted = DB::transaction(function () use ($user): bool {
             // Sessions and reset tokens are not constrained to users by foreign keys.
             DB::table('sessions')->where('user_id', $user->id)->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
 
-            // Delete the account row explicitly and only continue when it was removed.
-            return DB::table('users')->where('id', $user->id)->delete();
+            // Delete the account via Eloquent to respect model events and observers.
+            return $user->delete();
         });
 
-        if ($deleted !== 1) {
+        if ($deleted !== true) {
             return back(fallback: route('settings.index'))
                 ->withErrors(['account' => __('app.account_delete_failed')]);
         }

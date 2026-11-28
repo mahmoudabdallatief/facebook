@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\{RedirectResponse, Request, JsonResponse};
+use App\Models\Friendship;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
-
-use App\Models\{Friendship, PostMedia, User};
 
 class FriendController extends Controller
 {
@@ -170,6 +172,8 @@ class FriendController extends Controller
             return back()->with('status', __('app.cannot_friend_self'));
         }
 
+        $this->authorize('create', Friendship::class);
+
         $existing = $auth->friendshipWith($user);
         if ($existing) {
             if ($existing->status === 'accepted') {
@@ -199,9 +203,9 @@ class FriendController extends Controller
     public function accept(Request $request, Friendship $friendship): RedirectResponse
     {
         $auth = $request->user();
-        if ($friendship->friend_id !== $auth->id || $friendship->status !== 'pending') {
-            abort(403);
-        }
+
+        $this->authorize('update', $friendship);
+
         $friendship->update(['status' => 'accepted', 'accepted_at' => now()]);
 
         return back()->with('status', __('app.friend_request_accepted'));
@@ -210,9 +214,9 @@ class FriendController extends Controller
     public function reject(Request $request, Friendship $friendship): RedirectResponse
     {
         $auth = $request->user();
-        if ($friendship->friend_id !== $auth->id) {
-            abort(403);
-        }
+
+        $this->authorize('delete', $friendship);
+
         $friendship->delete();
 
         return back()->with('status', __('app.friend_request_rejected'));
@@ -221,9 +225,9 @@ class FriendController extends Controller
     public function cancel(Request $request, Friendship $friendship): RedirectResponse
     {
         $auth = $request->user();
-        if ($friendship->user_id !== $auth->id || $friendship->status !== 'pending') {
-            abort(403);
-        }
+
+        $this->authorize('delete', $friendship);
+
         $friendship->delete();
 
         return back()->with('status', __('app.friend_request_cancelled'));
@@ -233,7 +237,9 @@ class FriendController extends Controller
     {
         $auth = $request->user();
         $friendship = $auth->friendshipWith($user);
+
         if ($friendship) {
+            $this->authorize('view', $friendship);
             $friendship->delete();
         }
 

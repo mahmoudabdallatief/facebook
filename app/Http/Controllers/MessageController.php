@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\MessageSent;
 use App\Events\MessageRead;
+use App\Events\MessageSent;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageMedia;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class MessageController extends Controller
 {
     private const MAX_IMAGE_SIZE = 50 * 1024 * 1024;
+
     private const MAX_VIDEO_SIZE = 2 * 1024 * 1024 * 1024;
+
     private const CHUNK_SIZE = 5 * 1024 * 1024;
 
     private const ALLOWED_VIDEO_MIMES = [
@@ -32,10 +33,7 @@ class MessageController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('create', $conversation);
 
         if ($user->hasBlockRelationWith($conversation->otherUser($user))) {
             abort(403);
@@ -57,7 +55,7 @@ class MessageController extends Controller
             $firstMedia = MessageMedia::query()->whereIn('id', $mediaIds)
                 ->where('user_id', $user->id)->whereNull('message_id')
                 ->where('status', 'completed')->orderBy('id')->first();
-            if (!$firstMedia || MessageMedia::query()->whereIn('id', $mediaIds)
+            if (! $firstMedia || MessageMedia::query()->whereIn('id', $mediaIds)
                 ->where('user_id', $user->id)->whereNull('message_id')->where('status', 'completed')->count() !== count($mediaIds)) {
                 return response()->json(['success' => false, 'message' => 'One or more attachments are unavailable'], 422);
             }
@@ -78,7 +76,7 @@ class MessageController extends Controller
                 $updated = MessageMedia::query()->whereKey($mediaId)->where('user_id', $user->id)
                     ->whereNull('message_id')->where('status', 'completed')
                     ->update(['message_id' => $message->id, 'order' => $index]);
-                if (!$updated) {
+                if (! $updated) {
                     throw new \RuntimeException('Attachment is no longer available');
                 }
             }
@@ -125,7 +123,7 @@ class MessageController extends Controller
             ? self::ALLOWED_VIDEO_MIMES
             : self::ALLOWED_IMAGE_MIMES;
 
-        if (!in_array($file->getMimeType(), $allowedMimeTypes, true)) {
+        if (! in_array($file->getMimeType(), $allowedMimeTypes, true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid file type',
@@ -175,10 +173,7 @@ class MessageController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         if ($user->hasBlockRelationWith($conversation->otherUser($user))) {
             abort(403);
@@ -201,10 +196,7 @@ class MessageController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(
-            $conversation->user_one_id === $user->id || $conversation->user_two_id === $user->id,
-            403
-        );
+        $this->authorize('view', $conversation);
 
         if ($user->hasBlockRelationWith($conversation->otherUser($user))) {
             abort(403);

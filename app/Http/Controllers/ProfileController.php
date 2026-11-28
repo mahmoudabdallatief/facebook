@@ -58,6 +58,9 @@ class ProfileController extends Controller
     public function show(User $user): View
     {
         $viewer = auth()->user();
+
+        $this->authorize('view', $user);
+
         $viewer?->loadMissing([
             'blocks',
             'blockedBy',

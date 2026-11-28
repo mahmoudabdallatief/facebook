@@ -270,6 +270,7 @@ return [
     'pages_subtitle' => 'Discover and follow your favorite brands.',
     'page' => 'Page',
     'groups' => 'Groups',
+    'group' => 'Group',
     'groups_subtitle' => 'Join groups with shared interests.',
     'create_page' => 'Create Page',
     'create_group' => 'Create Group',

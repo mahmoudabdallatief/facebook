@@ -10,8 +10,8 @@
             </form>
         </div>
         <div id="notifications-container" data-infinite-container="#notifications-container" class="space-y-2">
-            @if($filtered->isNotEmpty())
-                @include('notifications._items', ['notifications' => $filtered, 'notificationPosts' => $notificationPosts, 'notificationComments' => $notificationComments])
+            @if($notifications->isNotEmpty())
+                @include('notifications._items', ['notifications' => $notifications, 'notificationPosts' => $notificationPosts, 'notificationComments' => $notificationComments])
             @else
                 <p class="text-gray-500 dark:text-gray-400">{{ __('app.no_notifications') }}</p>
             @endif

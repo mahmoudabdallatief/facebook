@@ -6,6 +6,8 @@ use App\Models\Comment;
 use App\Models\Post;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 class NotificationController extends Controller
 {
@@ -25,21 +27,20 @@ class NotificationController extends Controller
         $user->loadMissing(['blocks', 'blockedBy']);
         $blockedIds = $user->blockedRelationUserIds();
 
-        $notifications = $user->notifications()->latest()->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
+        $query = $user->notifications()->latest();
+        foreach ($blockedIds as $blockedId) {
+            $query->whereJsonDoesntContain('data', ['user_id' => $blockedId]);
+        }
 
-        $filtered = ! empty($blockedIds)
-            ? $notifications->getCollection()->reject(function ($notification) use ($blockedIds): bool {
-                return in_array($notification->data['user_id'] ?? null, $blockedIds, true);
-            })
-            : $notifications->getCollection();
+        $notifications = $query->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
 
-        $postIds = $filtered
+        $postIds = $notifications->getCollection()
             ->pluck('data.post_id')
             ->filter()
             ->unique()
             ->values();
 
-        $commentIds = $filtered
+        $commentIds = $notifications->getCollection()
             ->filter(fn ($n) => empty($n->data['post_id']) && ! empty($n->data['comment_id']))
             ->pluck('data.comment_id')
             ->filter()
@@ -56,7 +57,7 @@ class NotificationController extends Controller
 
         if ($json) {
             $html = view('notifications._items', [
-                'notifications' => $filtered,
+                'notifications' => $notifications,
                 'notificationPosts' => $notificationPosts,
                 'notificationComments' => $notificationComments,
             ])->render();
@@ -68,7 +69,7 @@ class NotificationController extends Controller
             ]);
         }
 
-        return view('notifications.index', compact('filtered', 'notificationPosts', 'notificationComments', 'notifications'));
+        return view('notifications.index', compact('notifications', 'notificationPosts', 'notificationComments'));
     }
 
     public function unreadCount(Request $request)
@@ -79,6 +80,7 @@ class NotificationController extends Controller
     public function markAllRead(Request $request)
     {
         $request->user()->unreadNotifications->markAsRead();
+
         return back();
     }
 
@@ -112,6 +114,11 @@ class NotificationController extends Controller
         }
 
         $url = $request->query('url');
-        return $url ? redirect($url) : back();
+
+        if ($url && (Str::startsWith($url, '/') || URL::isValidRelativeUrl($url))) {
+            return redirect($url);
+        }
+
+        return back();
     }
 }
