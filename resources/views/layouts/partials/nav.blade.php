@@ -1,12 +1,17 @@
 @php($isAr = app()->getLocale() === 'ar')
 <nav class="fixed inset-x-0 top-0 z-40 border-b border-fb-border bg-fb-surface/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
-    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
+    <div class="nav-shell relative mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
         <a href="{{ route('home') }}" class="flex items-center gap-2">
             <img src="{{ asset('images/facebook-logo.svg') }}" alt="{{ __('app.name') }}" class="h-9 w-9" width="36" height="36">
             <span class="text-2xl font-bold tracking-tight text-fb-blue">{{ __('app.name') }}</span>
         </a>
 
-        <div class="flex items-center gap-2 text-sm">
+        <button type="button" class="nav-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="{{ app()->getLocale() === 'ar' ? 'فتح القائمة' : 'Open menu' }}" data-open-label="{{ app()->getLocale() === 'ar' ? 'فتح القائمة' : 'Open menu' }}" data-close-label="{{ app()->getLocale() === 'ar' ? 'إغلاق القائمة' : 'Close menu' }}" onclick="toggleNavMenu()">
+            <svg class="h-6 w-6 nav-toggle-open" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            <svg class="h-6 w-6 nav-toggle-close hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12" /></svg>
+        </button>
+
+        <div id="site-navigation" class="nav-actions flex items-center gap-2 text-sm">
 @auth
                 <a href="{{ route('posts.index') }}" @class([
                     'rounded-lg px-3 py-1.5 font-medium border-b-2 border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800',

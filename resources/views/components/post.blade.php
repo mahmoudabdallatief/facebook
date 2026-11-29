@@ -23,7 +23,7 @@
                     $role = $post->group->memberRole($post->user);
                 @endphp
                 @if($role)
-                    <span class="text-xs text-fb-blue">{{ $role === 'admin' ? __('app.role_admin') : ($role === 'moderator' ? __('app.role_moderator') : __('app.role_member')) }}</span>
+                    <span class="inline-flex shrink-0 items-center rounded-full bg-fb-blue/10 px-2 py-0.5 text-[11px] font-medium text-fb-blue dark:bg-blue-400/10 dark:text-blue-300">{{ $role === 'admin' ? __('app.role_admin') : ($role === 'moderator' ? __('app.role_moderator') : __('app.role_member')) }}</span>
                 @endif
             @endif
             <div class="text-xs text-fb-muted dark:text-zinc-400">{{ $post->created_at->diffForHumans() }}@if($post->visibility === 'friends') · {{ __('app.visibility_friends') }}@endif</div>
@@ -38,14 +38,9 @@
             @endif
         </div>
         @if($canEdit)
-            <div class="relative">
-                <button type="button" onclick="toggleMenu('post-{{ $post->id }}-menu')" class="rounded-lg p-1 text-fb-muted hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                </button>
-                <div id="post-{{ $post->id }}-menu" class="hidden absolute right-0 z-20 mt-1 w-40 rounded-lg border border-fb-border bg-fb-surface py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
-                    <a href="{{ route('posts.edit', $post) }}" class="block px-3 py-2 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ __('app.edit_post') }}</a>
-                    <button type="button" onclick="openDeleteModal('{{ $post->id }}')" class="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">{{ __('app.delete_post') }}</button>
-                </div>
+            <div class="post-management-actions flex shrink-0 flex-wrap items-center justify-end gap-1">
+                <a href="{{ route('posts.edit', $post) }}" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-fb-muted hover:bg-zinc-100 hover:text-fb-blue dark:text-zinc-300 dark:hover:bg-zinc-800" aria-label="{{ __('app.edit_post') }}">{{ __('app.edit_post') }}</a>
+                <button type="button" onclick="openDeleteModal('{{ $post->id }}')" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40" aria-label="{{ __('app.delete_post') }}">{{ __('app.delete_post') }}</button>
             </div>
         @endif
     </div>

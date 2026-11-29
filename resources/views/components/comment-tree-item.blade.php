@@ -13,7 +13,8 @@ $children = $comment->children ?? collect();
 
 <div
     id="comment-{{ $comment->id }}"
-    class="relative border-b border-fb-border/70 dark:border-zinc-800 py-4 {{ $depth > 0 ? 'ml-10 sm:ml-12 pl-3 sm:pl-4 border-l-2 border-l-zinc-200 dark:border-l-zinc-700' : '' }}"
+    data-comment-depth="{{ $depth }}"
+    class="comment-node relative py-2 {{ $depth > 0 ? 'comment-node-reply' : '' }}"
 >
     <div class="flex gap-3">
         <div class="flex-shrink-0">
@@ -24,7 +25,8 @@ $children = $comment->children ?? collect();
             @endif
         </div>
         <div class="min-w-0 flex-1">
-            <div class="flex items-baseline gap-2 mb-1">
+            <div class="comment-bubble inline-block max-w-full rounded-2xl bg-zinc-100 px-3 py-2 dark:bg-zinc-800">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-1">
                 <a href="{{ route('profile.show', $comment->user) }}" class="text-sm font-semibold text-fb-text dark:text-zinc-200 hover:underline">{{ $comment->user->name }}</a>
                 @if($depth > 0)
                     <span class="text-xs text-fb-muted dark:text-zinc-500">{{ __('app.reply') }}</span>
@@ -32,6 +34,7 @@ $children = $comment->children ?? collect();
                 <span class="text-xs text-fb-muted dark:text-zinc-500">{{ $comment->created_at->diffForHumans() }}</span>
             </div>
             <div class="text-sm text-fb-text dark:text-zinc-200 whitespace-pre-line break-words">{{ nl2br(e($comment->body)) }}</div>
+            </div>
 
             @unless($blockedForViewer)
             <div class="mt-2">
@@ -44,7 +47,7 @@ $children = $comment->children ?? collect();
                 />
             </div>
 
-            <div class="mt-2 flex flex-wrap items-center gap-3">
+            <div class="comment-actions mt-1 flex flex-wrap items-center gap-3 px-2">
 
                 @if($canEdit)
                     <button
@@ -93,7 +96,7 @@ $children = $comment->children ?? collect();
 
     <!-- Children replies sit below the complete parent row. -->
     @if($children->isNotEmpty())
-        <div class="mt-2">
+        <div class="comment-children mt-1">
             @foreach($children as $child)
                 @include('components.comment-tree-item', ['comment' => $child, 'depth' => $depth + 1])
             @endforeach

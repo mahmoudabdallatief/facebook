@@ -50,6 +50,53 @@ window.toggleMenu = function toggleMenu(id) {
   document.getElementById(id)?.classList.toggle('hidden');
 };
 
+window.toggleNavMenu = function toggleNavMenu() {
+  const menu = document.getElementById('site-navigation');
+  const button = document.querySelector('.nav-toggle');
+  if (!menu || !button) return;
+
+  const isOpen = menu.classList.toggle('is-open');
+  button.setAttribute('aria-expanded', String(isOpen));
+  button.setAttribute('aria-label', isOpen ? button.dataset.closeLabel : button.dataset.openLabel);
+  button.querySelector('.nav-toggle-open')?.classList.toggle('hidden', isOpen);
+  button.querySelector('.nav-toggle-close')?.classList.toggle('hidden', !isOpen);
+};
+
+document.addEventListener('click', (event) => {
+  const menu = document.getElementById('site-navigation');
+  const button = document.querySelector('.nav-toggle');
+  if (!menu?.classList.contains('is-open') || menu.contains(event.target) || button?.contains(event.target)) return;
+  menu.classList.remove('is-open');
+  button?.setAttribute('aria-expanded', 'false');
+  if (button) button.setAttribute('aria-label', button.dataset.openLabel);
+  button?.querySelector('.nav-toggle-open')?.classList.remove('hidden');
+  button?.querySelector('.nav-toggle-close')?.classList.add('hidden');
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  const menu = document.getElementById('site-navigation');
+  const button = document.querySelector('.nav-toggle');
+  if (!menu?.classList.contains('is-open')) return;
+  menu.classList.remove('is-open');
+  button?.setAttribute('aria-expanded', 'false');
+  if (button) button.setAttribute('aria-label', button.dataset.openLabel);
+  button?.querySelector('.nav-toggle-open')?.classList.remove('hidden');
+  button?.querySelector('.nav-toggle-close')?.classList.add('hidden');
+  button?.focus();
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 1024) return;
+  const menu = document.getElementById('site-navigation');
+  const button = document.querySelector('.nav-toggle');
+  menu?.classList.remove('is-open');
+  button?.setAttribute('aria-expanded', 'false');
+  if (button) button.setAttribute('aria-label', button.dataset.openLabel);
+  button?.querySelector('.nav-toggle-open')?.classList.remove('hidden');
+  button?.querySelector('.nav-toggle-close')?.classList.add('hidden');
+});
+
 window.openDeleteModal = function openDeleteModal(postId) {
   document.getElementById('delete-modal-' + postId)?.classList.remove('hidden');
   document.getElementById('post-' + postId + '-menu')?.classList.add('hidden');

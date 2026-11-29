@@ -73,8 +73,9 @@
     @endif
 </head>
 <body class="min-h-screen bg-fb-bg text-fb-text dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased">
+    <x-page-skeleton />
     @include('layouts.partials.nav')
-    <main class="mx-auto w-full max-w-5xl px-4 pt-20 pb-6">
+    <main class="app-main mx-auto w-full max-w-5xl px-4 pt-20 pb-6 max-sm:px-3">
         @if (session('status'))
             <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-200">
                 {{ session('status') }}

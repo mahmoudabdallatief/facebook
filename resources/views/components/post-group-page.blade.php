@@ -66,7 +66,7 @@ if ($post->isGroupPost() && $post->group) {
         </a>
         @endif
         <div class="min-w-0 flex-1">
-            <div class="flex items-baseline gap-2 mb-1">
+            <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 mb-1">
                 @if($post->isPagePost() && $post->page)
                     <a href="{{ route('pages.show', $post->page) }}" class="font-semibold hover:underline">{{ $post->page->name }}</a>
                 @else
@@ -78,14 +78,14 @@ if ($post->isGroupPost() && $post->group) {
                         $role = $post->group->memberRole($post->user);
                     @endphp
                     @if($role)
-                        <span class="text-xs text-fb-blue">{{ $post->group->getRoleLabel($role) }}</span>
+                        <span class="inline-flex shrink-0 items-center rounded-full bg-fb-blue/10 px-2 py-0.5 text-[11px] font-medium text-fb-blue dark:bg-blue-400/10 dark:text-blue-300">{{ $post->group->getRoleLabel($role) }}</span>
                     @endif
                 @endif
 
                 @if($parentName)
                     <span class="text-xs text-fb-muted dark:text-zinc-400">·</span>
-                    <a href="{{ $parentUrl }}" class="text-xs text-fb-blue hover:underline font-medium">{{ $parentName }}</a>
-                    <span class="text-xs text-fb-muted dark:text-zinc-400">{{ $typeLabel }}</span>
+                    <a href="{{ $parentUrl }}" class="min-w-0 max-w-full text-xs text-fb-blue hover:underline font-medium">{{ $parentName }}</a>
+                    <span class="inline-flex shrink-0 items-center rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-fb-muted dark:bg-zinc-800 dark:text-zinc-300">{{ $typeLabel }}</span>
                 @endif
             </div>
             <div class="text-xs text-fb-muted dark:text-zinc-400 flex items-center gap-1.5">
@@ -110,14 +110,13 @@ if ($post->isGroupPost() && $post->group) {
             @endif
         </div>
         @if($canEdit || ($post->isPagePost() && $canManage))
-            <div class="relative flex-shrink-0">
-                <button type="button" onclick="toggleMenu('post-{{ $post->id }}-menu')" class="rounded-lg p-1 text-fb-muted hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
-                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                </button>
-                <div id="post-{{ $post->id }}-menu" class="hidden absolute right-0 z-20 mt-1 w-48 rounded-lg border border-fb-border bg-fb-surface py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
-                    <a href="{{ $postEditUrl }}" class="block px-3 py-2 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ __('app.edit_post') }}</a>
-                    <button type="button" onclick="openDeleteModal('{{ $post->id }}')" class="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">{{ __('app.delete_post') }}</button>
-                </div>
+            <div class="post-management-actions flex shrink-0 flex-wrap items-center justify-end gap-1">
+                @if($canEdit)
+                    <a href="{{ $postEditUrl }}" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-fb-muted hover:bg-zinc-100 hover:text-fb-blue dark:text-zinc-300 dark:hover:bg-zinc-800" aria-label="{{ __('app.edit_post') }}">{{ __('app.edit_post') }}</a>
+                @endif
+                @if($canDelete)
+                    <button type="button" onclick="openDeleteModal('{{ $post->id }}')" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40" aria-label="{{ __('app.delete_post') }}">{{ __('app.delete_post') }}</button>
+                @endif
             </div>
         @endif
     </div>

@@ -36,6 +36,7 @@
     @endif
 </head>
 <body class="min-h-screen bg-fb-bg text-fb-text dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased">
+    <x-page-skeleton />
     <main class="mx-auto flex min-h-screen w-full max-w-6xl items-center justify-center px-4 py-8">
         <div class="w-full max-w-6xl">
             @if (session('status'))
