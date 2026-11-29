@@ -22,12 +22,19 @@ class SettingsController extends Controller
     public function index(): View
     {
         $user = auth()->user();
+        $query = trim((string) request('blocked_search', ''));
 
-        $blockedUsers = $user->blockedUsers()->latest()->paginate(10);
+        $blockedUsersQuery = $user->blockedUsers()->latest();
+        if ($query !== '') {
+            $blockedUsersQuery->where('name', 'like', '%' . addcslashes($query, '%_\\') . '%');
+        }
+        $blockedUsers = $blockedUsersQuery->paginate(10)->withQueryString();
 
         return view('settings.index', [
             'user' => $user,
             'blockedUsers' => $blockedUsers,
+            'hasBlockedUsers' => $user->blockedUsers()->exists(),
+            'blockedSearch' => $query,
         ]);
     }
 
@@ -35,7 +42,12 @@ class SettingsController extends Controller
     {
         $user = auth()->user();
 
-        $blockedUsers = $user->blockedUsers()->latest()->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
+        $query = trim((string) $request->get('blocked_search', ''));
+        $blockedUsersQuery = $user->blockedUsers()->latest();
+        if ($query !== '') {
+            $blockedUsersQuery->where('name', 'like', '%' . addcslashes($query, '%_\\') . '%');
+        }
+        $blockedUsers = $blockedUsersQuery->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
 
         $html = view('settings._blocked_items', ['blockedUsers' => $blockedUsers])->render();
 
@@ -96,9 +108,13 @@ class SettingsController extends Controller
         } elseif ($alreadyBlocked) {
             $message = __('app.user_already_blocked');
         } else {
+            $existingFriendship = $user->friendshipWith($target);
+
             $user->blocks()->create([
                 'blocked_user_id' => $target->id,
                 'were_friends' => $user->isFriendWith($target),
+                'friendship_status' => $existingFriendship?->status,
+                'friendship_initiator_id' => $existingFriendship?->user_id,
             ]);
 
             // Remove existing friendship so the blocked user disappears from friends list
@@ -137,9 +153,13 @@ class SettingsController extends Controller
             return back()->with('status', __('app.user_already_blocked'));
         }
 
+        $existingFriendship = $authUser->friendshipWith($user);
+
         $authUser->blocks()->create([
             'blocked_user_id' => $user->id,
             'were_friends' => $authUser->isFriendWith($user),
+            'friendship_status' => $existingFriendship?->status,
+            'friendship_initiator_id' => $existingFriendship?->user_id,
         ]);
 
         // Remove existing friendship so the blocked user disappears from friends list
@@ -162,12 +182,15 @@ class SettingsController extends Controller
 
         $this->authorize('delete', $block);
 
-        $wereFriends = (bool) ($block?->were_friends ?? false);
+        $friendshipStatus = $block?->friendship_status;
+        $friendshipInitiatorId = $block?->friendship_initiator_id;
 
         $authUser->blocks()->where('blocked_user_id', $user->id)->delete();
 
-        if ($wereFriends) {
+        if ($friendshipStatus === 'accepted') {
             $this->restoreFriendship($authUser, $user);
+        } elseif ($friendshipStatus === 'pending') {
+            $this->restorePendingFriendship($authUser, $user, $friendshipInitiatorId);
         }
 
         return redirect()->route('settings.index')
@@ -186,14 +209,17 @@ class SettingsController extends Controller
 
         $this->authorize('delete', $block);
 
-        $wereFriends = (bool) ($block?->were_friends ?? false);
+        $friendshipStatus = $block?->friendship_status;
+        $friendshipInitiatorId = $block?->friendship_initiator_id;
 
         $authUser->blocks()->where('blocked_user_id', $validated['blocked_user_id'])->delete();
 
         $blocked = User::find($validated['blocked_user_id']);
 
-        if ($wereFriends && $blocked) {
+        if ($friendshipStatus === 'accepted' && $blocked) {
             $this->restoreFriendship($authUser, $blocked);
+        } elseif ($friendshipStatus === 'pending' && $blocked) {
+            $this->restorePendingFriendship($authUser, $blocked, $friendshipInitiatorId);
         }
 
         return redirect()->route('settings.index')
@@ -217,6 +243,30 @@ class SettingsController extends Controller
             'status' => 'accepted',
             'accepted_at' => now(),
         ]);
+    }
+
+    private function restorePendingFriendship(User $authUser, User $user, ?int $initiatorId): void
+    {
+        $existing = $authUser->friendshipWith($user);
+        if ($existing) {
+            return;
+        }
+
+        if ($initiatorId === $authUser->id) {
+            // المستخدم الحالي أرسل الطلب قبل الحظر -> يرجع للطلبات الصادرة
+            Friendship::create([
+                'user_id' => $authUser->id,
+                'friend_id' => $user->id,
+                'status' => 'pending',
+            ]);
+        } elseif ($initiatorId === $user->id) {
+            // المستخدم المحظور أرسل الطلب قبل الحظر -> يرجع للطلبات الواردة للمستخدم الحالي
+            Friendship::create([
+                'user_id' => $user->id,
+                'friend_id' => $authUser->id,
+                'status' => 'pending',
+            ]);
+        }
     }
 
     public function deleteAccount(Request $request): RedirectResponse

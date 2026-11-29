@@ -17,12 +17,16 @@ class FriendController extends Controller
         $userId = $user->id;
         $user->loadMissing(['blocks', 'blockedBy']);
 
+        $blockedIds = $user->blockedRelationUserIds();
+
         $friendships = Friendship::query()
             ->with(['user', 'friend'])
             ->where('status', 'accepted')
             ->where(function ($q) use ($userId): void {
                 $q->where('user_id', $userId)->orWhere('friend_id', $userId);
             })
+            ->whereNotIn('user_id', $blockedIds)
+            ->whereNotIn('friend_id', $blockedIds)
             ->latest('accepted_at')
             ->paginate(10, ['*'], 'friends_page')
             ->withQueryString();
@@ -34,6 +38,7 @@ class FriendController extends Controller
         $pendingIncoming = Friendship::query()
             ->with('user')
             ->where('friend_id', $userId)
+            ->whereNotIn('user_id', $blockedIds)
             ->where('status', 'pending')
             ->latest()
             ->paginate(10, ['*'], 'incoming_page')
@@ -42,6 +47,7 @@ class FriendController extends Controller
         $pendingOutgoing = Friendship::query()
             ->with('friend')
             ->where('user_id', $userId)
+            ->whereNotIn('friend_id', $blockedIds)
             ->where('status', 'pending')
             ->latest()
             ->paginate(10, ['*'], 'outgoing_page')
@@ -57,7 +63,7 @@ class FriendController extends Controller
             ->all();
 
         $suggestions = User::query()
-            ->whereNotIn('id', $relatedIds)
+            ->whereNotIn('id', array_merge($relatedIds, $blockedIds))
             ->latest()
             ->paginate(10, ['*'], 'suggestions_page')
             ->withQueryString();
@@ -76,12 +82,16 @@ class FriendController extends Controller
         $user = $request->user();
         $userId = $user->id;
 
+        $blockedIds = $user->blockedRelationUserIds();
+
         $friendships = Friendship::query()
             ->with(['user', 'friend'])
             ->where('status', 'accepted')
             ->where(function ($q) use ($userId): void {
                 $q->where('user_id', $userId)->orWhere('friend_id', $userId);
             })
+            ->whereNotIn('user_id', $blockedIds)
+            ->whereNotIn('friend_id', $blockedIds)
             ->latest('accepted_at')
             ->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
 
@@ -107,12 +117,14 @@ class FriendController extends Controller
             ->orWhere('friend_id', $userId)
             ->get()
             ->flatMap(fn (Friendship $f) => [$f->user_id, $f->friend_id])
-            ->push($user->id)
+            ->push($userId)
             ->unique()
             ->all();
 
+        $blockedIds = $user->blockedRelationUserIds();
+
         $users = User::query()
-            ->whereNotIn('id', $relatedIds)
+            ->whereNotIn('id', array_merge($relatedIds, $blockedIds))
             ->latest()
             ->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
 

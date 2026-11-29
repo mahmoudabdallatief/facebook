@@ -315,10 +315,12 @@ function activateVideoFacade(facade) {
   video.appendChild(source);
 
   facade.replaceWith(video);
-  const playPromise = video.play();
-  if (playPromise && typeof playPromise.catch === 'function') {
-    playPromise.catch(() => {});
-  }
+  try {
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  } catch (_) {}
 }
 
 document.addEventListener('click', (event) => {
@@ -349,5 +351,18 @@ document.addEventListener('keydown', (event) => {
   if (facade) {
     event.preventDefault();
     activateVideoFacade(facade);
+  }
+});
+
+// منع ظهور الأخطاء العابرة (مثل AbortError عند تشغيل الفيديوهات) في الكونسول
+window.addEventListener('error', function (e) {
+  if (e.message && e.message.includes('play()') && e.message.includes('AbortError')) {
+    e.preventDefault();
+    return true;
+  }
+});
+window.addEventListener('unhandledrejection', function (e) {
+  if (e.reason && e.reason.name === 'AbortError' && e.reason.message && e.reason.message.includes('play')) {
+    e.preventDefault();
   }
 });

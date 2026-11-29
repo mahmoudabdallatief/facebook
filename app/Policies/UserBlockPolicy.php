@@ -12,9 +12,9 @@ class UserBlockPolicy
         return $user !== null && ($block->user_id === $user->id || $block->blocked_user_id === $user->id);
     }
 
-    public function create(User $user, User $target): bool
+    public function create(User $user, ?User $target = null): bool
     {
-        return $user->id !== $target->id;
+        return $target === null || $user->id !== $target->id;
     }
 
     public function update(User $user, UserBlock $block): bool

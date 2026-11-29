@@ -1,5 +1,6 @@
 @forelse($groups as $group)
-    <article class="group relative block overflow-hidden rounded-2xl border border-fb-border bg-fb-surface shadow-sm transition-all hover:shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+    <a href="{{ route('groups.show', $group) }}" class="block">
+        <article class="group relative block overflow-hidden rounded-2xl border border-fb-border bg-fb-surface shadow-sm transition-all hover:shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
         <div class="relative h-32 w-full">
             @if($group->coverUrl())
                 <img src="{{ $group->coverUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 dark:bg-zinc-800">
@@ -51,5 +52,6 @@
             </span>
         </div>
     </article>
+    </a>
 @empty
 @endforelse

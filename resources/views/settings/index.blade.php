@@ -1,29 +1,9 @@
-use App\Models\User;
-use App\Models\Friendship;
-use Illuminate\Support\Facades\Hash;
-use App\Models\PostMedia;
-use App\Models\MessageMedia;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Page;
-use App\Models\Group;
-use App\Models\Post;
-use App\Models\Comment;
 @extends('layouts.app')
 
 @section('title', __('app.settings'))
 
 @section('content')
 <div class="space-y-6">
-    @if (session('status'))
-        <div role="status" class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 dark:bg-green-900/20 dark:text-green-300">
-            {{ session('status') }}
-        </div>
-    @endif
-
     @if ($errors->has('password') || $errors->has('confirm'))
         <div role="alert" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
             {{ $errors->first('password') ?: $errors->first('confirm') }}
@@ -79,22 +59,25 @@ use App\Models\Comment;
                 </button> --}}
             </div>
 
-            @if($blockedUsers->isNotEmpty())
+            @if($hasBlockedUsers)
                 <p class="text-sm font-medium text-fb-text dark:text-zinc-200">{{ __('app.blocked_users_list') }}</p>
                 <br>
                 <!-- مربع البحث -->
                 <div class="space-y-2">
-                    <input type="text" id="blocked-search" placeholder="{{ __('app.search_blocked_users') }}"
+                    <input type="text" id="blocked-search" value="{{ $blockedSearch }}" placeholder="{{ __('app.search_blocked_users') }}"
                         class="w-full rounded-lg border border-fb-border bg-white px-3 py-2 text-sm shadow-sm outline-none ring-fb-blue/30 focus:border-fb-blue focus:ring-4 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 </div>
                 <br>
                 <!-- قائمة المحظورين مع خيار اختيار -->
                 <div id="blocked-list" class="divide-y divide-fb-border dark:divide-zinc-800 mt-2 border rounded-lg p-2 bg-white dark:bg-zinc-900">
                     @include('settings._blocked_items', ['blockedUsers' => $blockedUsers])
+                    @if($blockedUsers->isEmpty())
+                        <p class="py-3 text-center text-sm text-fb-muted dark:text-zinc-400">{{ __('app.no_blocked_users') }}</p>
+                    @endif
                 </div>
 
                 @if($blockedUsers->hasMorePages())
-                    <div id="blocked-sentinel" data-infinite-sentinel data-url="{{ route('settings.blocked-infinite') }}" data-next-page="{{ $blockedUsers->currentPage() + 1 }}" data-has-more="true" data-container="#blocked-list" class="h-4"></div>
+                    <div id="blocked-sentinel" data-infinite-sentinel data-url="{{ route('settings.blocked-infinite', ['blocked_search' => $blockedSearch]) }}" data-next-page="{{ $blockedUsers->currentPage() + 1 }}" data-has-more="true" data-container="#blocked-list" class="h-4"></div>
                 @else
                     <div class="text-center py-4 text-xs text-fb-muted dark:text-zinc-500">{{ __('app.no_more_blocked') }}</div>
                 @endif
@@ -216,30 +199,45 @@ use App\Models\Comment;
 
             if (!searchInput || !blockedList) return;
 
+            let searchTimer;
             searchInput.addEventListener('input', function () {
-                const term = this.value.toLowerCase().trim();
-                blockedList.querySelectorAll('.blocked-item').forEach(function (item) {
-                    const name = item.dataset.name.toLowerCase();
-                    item.style.display = name.includes(term) ? 'flex' : 'none';
-                });
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    const url = new URL(window.location.href);
+                    const term = searchInput.value.trim();
+                    if (term) url.searchParams.set('blocked_search', term);
+                    else url.searchParams.delete('blocked_search');
+                    url.searchParams.delete('page');
+                    window.location.assign(url.toString());
+                }, 350);
             });
 
             radioButtons.forEach(function (radio) {
                 radio.addEventListener('change', function () {
                     unblockIdInput.value = this.value;
                     unblockBtn.disabled = false;
+                    blockedList.querySelectorAll('.blocked-item').forEach(function (el) {
+                        el.classList.remove('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
+                    });
+                    this.closest('.blocked-item').classList.add('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
                 });
             });
 
-            blockedList.querySelectorAll('.blocked-item').forEach(function (item) {
-                item.addEventListener('click', function (e) {
-                    if (e.target.tagName === 'INPUT' && e.target.type === 'radio') return;
-                    const radio = item.querySelector('input[type="radio"]');
-                    if (radio) {
-                        radio.checked = true;
-                        radio.dispatchEvent(new Event('change'));
-                    }
-                });
+            blockedList.addEventListener('click', function (e) {
+                const item = e.target.closest('.blocked-item');
+                if (!item) return;
+                const radio = item.querySelector('input[type="radio"]');
+                if (e.target.tagName === 'INPUT' && e.target.type === 'radio') return;
+                if (radio && !radio.checked) {
+                    radio.checked = true;
+                    unblockIdInput.value = radio.value;
+                    unblockBtn.disabled = false;
+                    blockedList.querySelectorAll('.blocked-item').forEach(function (el) {
+                        el.classList.remove('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
+                    });
+                    item.classList.add('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
+                    radio.dispatchEvent(new Event('change'));
+                }
             });
 
             function openUnblockConfirm() {

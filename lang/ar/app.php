@@ -124,6 +124,7 @@ return [
     'block_user_placeholder' => 'اسم المستخدم أو البريد الإلكتروني',
     'block_user' => 'حظر',
     'block_user_confirm' => 'هل أنت متأكد من حظر :name؟',
+    'blocked' => 'محظور',
     'user_not_found' => 'لم يتم العثور على المستخدم.',
     'select_blocked_user' => 'اختر المستخدم المحظور',
     'unblock_selected' => 'إلغاء حظر المحدد',

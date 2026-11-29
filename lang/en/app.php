@@ -123,6 +123,7 @@ return [
     'block_user_placeholder' => 'User name or email',
     'block_user' => 'Block',
     'block_user_confirm' => 'Are you sure you want to block :name?',
+    'blocked' => 'Blocked',
     'user_not_found' => 'User not found.',
     'select_blocked_user' => 'Select blocked user',
     'unblock_selected' => 'Unblock selected',

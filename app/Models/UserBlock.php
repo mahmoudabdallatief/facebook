@@ -11,6 +11,8 @@ class UserBlock extends Model
         'user_id',
         'blocked_user_id',
         'were_friends',
+        'friendship_status',
+        'friendship_initiator_id',
     ];
 
     public function user(): BelongsTo
