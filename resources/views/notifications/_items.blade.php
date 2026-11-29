@@ -41,7 +41,7 @@
         @endphp
         <div class="p-3 rounded-lg {{ $n->read_at ? 'bg-gray-100 dark:bg-gray-800' : 'bg-blue-50 dark:bg-blue-900/30' }}">
             @if($url)
-                <a href="{{ route('notifications.read', ['id' => $n->id, 'url' => $url]) }}" class="block">
+                <a href="{{ $url }}" class="block" onclick="fetch('{{ route('notifications.read', ['id' => $n->id, 'url' => $url]) }}', { method: 'GET', keepalive: true }); return true;">
                     <p class="dark:text-white">{{ $notificationText }}</p>
                     <span class="text-xs text-gray-500 dark:text-gray-400">{{ $n->created_at->diffForHumans() }}</span>
                 </a>

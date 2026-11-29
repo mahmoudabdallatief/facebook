@@ -6,7 +6,6 @@ use App\Models\Comment;
 use App\Models\Post;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class NotificationController extends Controller
@@ -115,7 +114,7 @@ class NotificationController extends Controller
 
         $url = $request->query('url');
 
-        if ($url && (Str::startsWith($url, '/') || URL::isValidRelativeUrl($url))) {
+        if ($url && Str::startsWith($url, '/') && ! Str::startsWith($url, '//') && ! Str::contains($url, ['\\', "\r", "\n"])) {
             return redirect($url);
         }
 
