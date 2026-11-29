@@ -98,10 +98,7 @@
             @endif
         </div>
         @if($posts->hasMorePages())
-            <div id="profile-posts-sentinel" data-infinite-sentinel data-url="{{ route('profile.infinite', $profileUser) }}" data-next-page="{{ $posts->currentPage() + 1 }}" data-has-more="true" data-container="#profile-posts-container" data-load-more-btn="#profile-posts-load-more-btn" class="h-4"></div>
-            <div class="mt-4 flex justify-center">
-                <button id="profile-posts-load-more-btn" type="button" onclick="window.__infiniteLoaders['profile-posts-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-            </div>
+            <div id="profile-posts-sentinel" data-infinite-sentinel data-url="{{ route('profile.infinite', $profileUser) }}" data-next-page="{{ $posts->currentPage() + 1 }}" data-has-more="true" data-container="#profile-posts-container" class="h-4"></div>
         @else
             <div class="mt-4 text-center py-4 text-xs text-fb-muted dark:text-zinc-500">{{ __('app.no_more_posts') }}</div>
         @endif

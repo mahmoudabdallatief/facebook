@@ -32,10 +32,7 @@
                     @include('messenger._conversations', ['conversations' => $conversations])
                 </div>
                 @if($conversations->hasMorePages())
-                    <div id="messenger-conversations-sentinel" data-infinite-sentinel data-root="#conversations-list" data-url="{{ route('messenger.infinite') }}" data-next-page="{{ $conversations->currentPage() + 1 }}" data-has-more="true" data-container="#messenger-conversations-container" data-load-more-btn="#messenger-conversations-load-more-btn" class="h-4"></div>
-                    <div class="p-4 text-center">
-                        <button id="messenger-conversations-load-more-btn" type="button" onclick="window.__infiniteLoaders['messenger-conversations-sentinel']?.()" class="text-fb-blue hover:underline text-sm">{{ __('messenger.load_more') }}</button>
-                    </div>
+                    <div id="messenger-conversations-sentinel" data-infinite-sentinel data-root="#conversations-list" data-url="{{ route('messenger.infinite') }}" data-next-page="{{ $conversations->currentPage() + 1 }}" data-has-more="true" data-container="#messenger-conversations-container" class="h-4"></div>
                 @endif
             @endif
         </div>

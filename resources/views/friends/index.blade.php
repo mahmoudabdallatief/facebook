@@ -12,10 +12,7 @@
                 @include('friends._incoming', ['requests' => $pendingIncoming])
             </div>
             @if($pendingIncoming->hasMorePages())
-                <div id="incoming-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.incoming') }}" data-next-page="{{ $pendingIncoming->currentPage() + 1 }}" data-has-more="true" data-container="#incoming-container" data-load-more-btn="#incoming-load-more-btn" class="h-4"></div>
-                <div class="flex justify-center pt-2">
-                    <button id="incoming-load-more-btn" type="button" onclick="window.__infiniteLoaders['incoming-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-                </div>
+                <div id="incoming-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.incoming') }}" data-next-page="{{ $pendingIncoming->currentPage() + 1 }}" data-has-more="true" data-container="#incoming-container" class="h-4"></div>
             @endif
         </x-card>
     @endif
@@ -26,10 +23,7 @@
                 @include('friends._outgoing', ['requests' => $pendingOutgoing])
             </div>
             @if($pendingOutgoing->hasMorePages())
-                <div id="outgoing-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.outgoing') }}" data-next-page="{{ $pendingOutgoing->currentPage() + 1 }}" data-has-more="true" data-container="#outgoing-container" data-load-more-btn="#outgoing-load-more-btn" class="h-4"></div>
-                <div class="flex justify-center pt-2">
-                    <button id="outgoing-load-more-btn" type="button" onclick="window.__infiniteLoaders['outgoing-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-                </div>
+                <div id="outgoing-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.outgoing') }}" data-next-page="{{ $pendingOutgoing->currentPage() + 1 }}" data-has-more="true" data-container="#outgoing-container" class="h-4"></div>
             @endif
         </x-card>
     @endif
@@ -43,10 +37,7 @@
                     @include('friends._friends', ['friendships' => $friendships, 'viewer' => auth()->user()])
                 </div>
                 @if($friendships->hasMorePages())
-                    <div id="friends-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.friends') }}" data-next-page="{{ $friendships->currentPage() + 1 }}" data-has-more="true" data-container="#friends-container" data-load-more-btn="#friends-load-more-btn" class="h-4"></div>
-                    <div class="flex justify-center pt-2">
-                        <button id="friends-load-more-btn" type="button" onclick="window.__infiniteLoaders['friends-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-                    </div>
+                    <div id="friends-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.friends') }}" data-next-page="{{ $friendships->currentPage() + 1 }}" data-has-more="true" data-container="#friends-container" class="h-4"></div>
                 @endif
             @endif
         </x-card>
@@ -59,10 +50,7 @@
                     @include('friends._suggestions', ['users' => $suggestions])
                 </div>
                 @if($suggestions->hasMorePages())
-                    <div id="suggestions-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.suggestions') }}" data-next-page="{{ $suggestions->currentPage() + 1 }}" data-has-more="true" data-container="#suggestions-container" data-load-more-btn="#suggestions-load-more-btn" class="h-4"></div>
-                    <div class="flex justify-center pt-2">
-                        <button id="suggestions-load-more-btn" type="button" onclick="window.__infiniteLoaders['suggestions-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-                    </div>
+                    <div id="suggestions-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.suggestions') }}" data-next-page="{{ $suggestions->currentPage() + 1 }}" data-has-more="true" data-container="#suggestions-container" class="h-4"></div>
                 @endif
             @endif
         </x-card>

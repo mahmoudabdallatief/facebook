@@ -32,13 +32,7 @@
     </div>
 
     @if($groups->hasMorePages())
-        <div id="groups-list-sentinel" data-infinite-sentinel data-url="{{ route('groups.infinite') }}" data-next-page="{{ $groups->currentPage() + 1 }}" data-has-more="true" data-container="#groups-list-container" data-load-more-btn="#groups-list-load-more-btn" class="h-4"></div>
-        <div class="flex justify-center pt-4 pb-8">
-            <button id="groups-list-load-more-btn" type="button" onclick="window.__infiniteLoaders['groups-list-sentinel']?.()" class="inline-flex items-center gap-2 rounded-xl bg-fb-blue px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-fb-blue-hover transition-colors">
-                {{ __('app.load_more') }}
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            </button>
-        </div>
+        <div id="groups-list-sentinel" data-infinite-sentinel data-url="{{ route('groups.infinite') }}" data-next-page="{{ $groups->currentPage() + 1 }}" data-has-more="true" data-container="#groups-list-container" class="h-4"></div>
     @else
         <div class="text-center py-8">
             <p class="text-xs text-fb-muted dark:text-zinc-500">{{ __('app.no_more_groups') }}</p>

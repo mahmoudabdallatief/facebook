@@ -126,10 +126,7 @@
                 @endif
             </div>
             @if($posts->hasMorePages())
-                <div id="group-posts-sentinel" data-infinite-sentinel data-url="{{ route('groups.posts.infinite', $group) }}" data-next-page="{{ $posts->currentPage() + 1 }}" data-has-more="true" data-container="#group-posts-container" data-load-more-btn="#group-posts-load-more-btn" class="h-4"></div>
-                <div class="flex justify-center pt-2">
-                    <button id="group-posts-load-more-btn" type="button" onclick="window.__infiniteLoaders['group-posts-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-                </div>
+                <div id="group-posts-sentinel" data-infinite-sentinel data-url="{{ route('groups.posts.infinite', $group) }}" data-next-page="{{ $posts->currentPage() + 1 }}" data-has-more="true" data-container="#group-posts-container" class="h-4"></div>
             @else
                 <div class="mt-4 text-center py-4 text-xs text-fb-muted dark:text-zinc-500">{{ __('app.no_more_posts') }}</div>
             @endif

@@ -88,10 +88,7 @@
                                 @include($section['partial'], [$section['var'] => $section['data']])
                             </div>
                             @if($section['data']->hasMorePages())
-                                <div id="search-{{ $section['key'] }}-sentinel" data-infinite-sentinel data-url="{{ route('search.infinite') }}?type={{ $section['key'] }}&q={{ urlencode($query) }}" data-next-page="{{ $section['data']->currentPage() + 1 }}" data-has-more="true" data-container="#search-{{ $section['key'] }}-container" data-load-more-btn="#search-{{ $section['key'] }}-load-more-btn" class="h-4"></div>
-                                <div class="px-4 py-2 flex justify-center">
-                                    <button id="search-{{ $section['key'] }}-load-more-btn" type="button" onclick="window.__infiniteLoaders['search-{{ $section['key'] }}-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-                                </div>
+                                <div id="search-{{ $section['key'] }}-sentinel" data-infinite-sentinel data-url="{{ route('search.infinite') }}?type={{ $section['key'] }}&q={{ urlencode($query) }}" data-next-page="{{ $section['data']->currentPage() + 1 }}" data-has-more="true" data-container="#search-{{ $section['key'] }}-container" class="h-4"></div>
                             @endif
                         </div>
                     @endif
@@ -143,10 +140,7 @@
                         @endforeach
                     </div>
                     @if($items->hasMorePages())
-                        <div id="search-single-sentinel" data-infinite-sentinel data-url="{{ route('search.infinite') }}?type={{ $type }}&q={{ urlencode($query) }}" data-next-page="{{ $items->currentPage() + 1 }}" data-has-more="true" data-container="#search-single-container" data-load-more-btn="#search-single-load-more-btn" class="h-4"></div>
-                        <div class="px-4 py-2 flex justify-center">
-                            <button id="search-single-load-more-btn" type="button" onclick="window.__infiniteLoaders['search-single-sentinel']?.()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fb-blue-hover">{{ __('app.load_more') }}</button>
-                        </div>
+                        <div id="search-single-sentinel" data-infinite-sentinel data-url="{{ route('search.infinite') }}?type={{ $type }}&q={{ urlencode($query) }}" data-next-page="{{ $items->currentPage() + 1 }}" data-has-more="true" data-container="#search-single-container" class="h-4"></div>
                     @endif
                 @else
                     <div class="text-center py-16">
