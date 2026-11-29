@@ -28,7 +28,7 @@
         </x-card>
     @endif
 
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="space-y-6">
         <x-card :title="__('app.your_friends')">
             @if($friendships->isEmpty())
                 <p class="text-sm text-fb-muted dark:text-zinc-400">{{ __('app.no_friends_yet') }}</p>
