@@ -2,6 +2,8 @@
 
 @section('title', __('app.posts'))
 
+@section('seo_description', __('app.timeline_meta_desc'))
+
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

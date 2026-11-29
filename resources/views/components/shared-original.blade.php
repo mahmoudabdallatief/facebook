@@ -53,7 +53,7 @@
         @endif
 
         @if($original->media->isNotEmpty())
-            <x-media-grid :media="$original->media" height-class="h-56" />
+            <x-media-grid :media="$original->media" height-class="h-56" :alt="\Str::limit(strip_tags($original->body ?? ''), 120)" />
         @endif
     </div>
 @else

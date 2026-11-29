@@ -2,6 +2,8 @@
 
 @section('title', __('app.forgot_password'))
 
+@section('seo_robots', 'noindex,nofollow')
+
 @section('content')
 <div class="mx-auto w-full max-w-md text-center">
     <div class="mb-6">

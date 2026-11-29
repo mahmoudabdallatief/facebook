@@ -2,6 +2,8 @@
 
 @section('title', __('messenger.title'))
 
+@section('seo_robots', 'noindex,nofollow')
+
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[calc(100vh-14rem)] min-h-[600px]">
     <aside class="lg:col-span-1 border border-fb-border rounded-xl bg-fb-surface dark:border-zinc-700 dark:bg-zinc-900 flex flex-col overflow-hidden">

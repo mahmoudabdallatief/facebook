@@ -2,6 +2,8 @@
 
 @section('title', __('app.dashboard'))
 
+@section('seo_robots', 'noindex,nofollow')
+
 @section('content')
 <div class="grid gap-4 lg:grid-cols-[280px,1fr]">
     <x-card>

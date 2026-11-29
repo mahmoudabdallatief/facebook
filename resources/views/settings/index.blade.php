@@ -2,6 +2,8 @@
 
 @section('title', __('app.settings'))
 
+@section('seo_robots', 'noindex,nofollow')
+
 @section('content')
 <div class="space-y-6">
     @if ($errors->has('password') || $errors->has('confirm'))

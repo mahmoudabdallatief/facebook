@@ -5,6 +5,7 @@
     'deferred' => false,
     'sizeLabel' => null,
     'durationLabel' => null,
+    'alt' => '',
 ])
 
 @php
@@ -26,7 +27,7 @@
         @if($thumbnail)
             <img
                 @if($deferred) data-lazy-src="{{ asset($thumbnail) }}" @else src="{{ asset($thumbnail) }}" @endif
-                alt=""
+                alt="{{ $alt ?: __('app.click_to_play_video') }}"
                 loading="lazy"
                 decoding="async"
                 fetchpriority="low"
@@ -51,7 +52,7 @@
 @else
     <img
         @if($deferred) data-lazy-src="{{ $item->url }}" @else src="{{ $item->url }}" @endif
-        alt=""
+        alt="{{ $alt }}"
         loading="lazy"
         decoding="async"
         fetchpriority="low"

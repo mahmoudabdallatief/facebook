@@ -2,6 +2,16 @@
 
 @section('title', $profileUser->name)
 
+@section('seo_description', $profileUser->bio ?: __('app.profile_desc', ['name' => $profileUser->name, 'app' => config('app.name')]))
+
+@section('seo_og_type', 'profile')
+
+@if ($profileUser->isProfileLocked() && (! auth()->user() || ! auth()->user()->is($profileUser)))
+    @section('seo_robots', 'noindex,nofollow')
+@endif
+
+@section('seo_schema', \App\Services\SEOService::personSchema($profileUser))
+
 @section('content')
 <div class="mx-auto max-w-2xl">
     <x-card center>

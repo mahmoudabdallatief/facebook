@@ -2,6 +2,8 @@
 
 @section('title', __('app.edit_profile'))
 
+@section('seo_robots', 'noindex,nofollow')
+
 @section('content')
 <div class="mx-auto max-w-xl">
     <x-card :title="__('app.edit_profile')">

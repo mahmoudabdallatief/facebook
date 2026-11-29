@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('seo_robots', 'noindex,nofollow')
+
 @section('content')
     <div class="max-w-3xl mx-auto py-6 px-4">
         <div class="flex items-center justify-between mb-4">

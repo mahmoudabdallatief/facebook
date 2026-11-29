@@ -2,6 +2,8 @@
 
 @section('title', __('app.name'))
 
+@section('seo_description', __('app.meta_description'))
+
 @section('content')
 <div class="grid w-full gap-8 lg:grid-cols-2 lg:items-center">
     <div class="text-center lg:text-start">

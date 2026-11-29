@@ -2,6 +2,8 @@
 
 @section('title', __('app.verify_email'))
 
+@section('seo_robots', 'noindex,nofollow')
+
 @section('content')
 <div class="mx-auto max-w-lg">
     <x-card :title="__('app.verify_email')">

@@ -2,6 +2,7 @@
     'media',
     'heightClass' => 'h-64',
     'roundedClass' => '',
+    'alt' => '',
 ])
 
 @php
@@ -57,6 +58,7 @@
                         :item="$item"
                         :height-class="$heightClass"
                         :rounded-class="$roundedClass"
+                        :alt="$alt"
                         :size-label="$formatBytes($item->total_size)"
                         :duration-label="$formatDuration($item->metadata['duration'] ?? null)"
                     />
@@ -83,6 +85,7 @@
                             :item="$item"
                             :height-class="$heightClass"
                             :rounded-class="$roundedClass"
+                            :alt="$alt"
                             :deferred="true"
                             :size-label="$formatBytes($item->total_size)"
                             :duration-label="$formatDuration($item->metadata['duration'] ?? null)"

@@ -2,6 +2,10 @@
 
 @section('title', ($post->isShare() ? __('app.shared_a_post') : __('app.post')) . ' · ' . $post->user->name)
 
+@section('seo_description', \Str::limit(strip_tags($post->body ?? ''), 160) ?: __('app.post_meta_desc', ['name' => $post->user->name]))
+
+@section('seo_schema', \App\Services\SEOService::postSchema($post))
+
 @section('content')
 <div class="mx-auto max-w-2xl space-y-4">
     <div class="flex items-center justify-between gap-3">

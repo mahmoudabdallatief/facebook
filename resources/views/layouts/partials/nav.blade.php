@@ -59,7 +59,7 @@
             @auth
                 <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">
                     @if(auth()->user()->avatarUrl())
-                        <img src="{{ auth()->user()->avatarUrl() }}" alt="" class="h-7 w-7 rounded-full object-cover">
+                        <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="h-7 w-7 rounded-full object-cover">
                     @else
                         <span class="flex h-7 w-7 items-center justify-center rounded-full bg-fb-blue text-xs font-bold text-white">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
                     @endif

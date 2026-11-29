@@ -17,6 +17,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MessengerController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\SEOController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PageMemberController;
 use App\Http\Controllers\PagePostController;
@@ -30,6 +31,8 @@ use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+Route::get('/robots.txt', [SEOController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SEOController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/locale/{locale}', [LocaleController::class, 'update'])->name('locale.switch');
 Route::post('/theme', [ThemeController::class, 'update'])->name('theme.update');
 

@@ -2,7 +2,15 @@
 
 return [
     'name' => 'Facebook',
-    'home' => 'Home',
+    'meta_description' => 'Facebook — Connect with friends, share your moments, and discover pages and groups.',
+    'profile_desc' => 'Profile of :name on :app. Connect and share with friends.',
+    'page_meta_desc' => ':name — official page on :app. Follow for updates.',
+    'group_meta_desc' => ':name — group on :app. Join the community.',
+    'post_meta_desc' => 'A post by :name on :app.',
+    'timeline_meta_desc' => 'The timeline on :app. See public posts from friends and pages.',
+    'page_not_found' => 'Page not found',
+    'page_not_found_desc' => 'The page you are looking for does not exist or has been removed.',
+    'back_home' => 'Back to home',    'home' => 'Home',
     'login' => 'Log in',
     'register' => 'Sign up',
     'logout' => 'Log out',

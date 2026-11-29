@@ -11,7 +11,7 @@
     <div class="flex items-center gap-3 p-4">
         <a href="{{ route('profile.show', $post->user) }}">
             @if($post->user->avatarUrl())
-                <img src="{{ $post->user->avatarUrl() }}" alt="" loading="lazy" decoding="async" class="h-10 w-10 rounded-full object-cover">
+                <img src="{{ $post->user->avatarUrl() }}" alt="{{ $post->user->name }}" loading="lazy" decoding="async" class="h-10 w-10 rounded-full object-cover">
             @else
                 <span class="flex h-10 w-10 items-center justify-center rounded-full bg-fb-blue text-sm font-bold text-white">{{ mb_substr($post->user->name, 0, 1) }}</span>
             @endif
@@ -57,7 +57,7 @@
     @if($post->isShare())
         @include('components.shared-original', ['original' => $shareTarget, 'me' => $me])
     @elseif($post->media->isNotEmpty())
-        <x-media-grid :media="$post->media" height-class="h-64" />
+        <x-media-grid :media="$post->media" height-class="h-64" :alt="\Str::limit(strip_tags($post->body ?? ''), 120)" />
     @endif
 
     <x-reactions
