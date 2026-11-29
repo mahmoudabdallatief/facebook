@@ -48,6 +48,8 @@ return [
         'upload_complete' => 'Upload complete',
         'image_max' => 'Images can be up to 50 MB.',
         'video_max' => 'Videos can be up to 2 GB.',
+        'max_files' => 'You can attach up to 10 files.',
+        'ok' => 'OK',
         'play_video' => 'Play video',
     ],
 ];

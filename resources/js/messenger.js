@@ -36,6 +36,7 @@ let welcomeScreen = null;
 let conversationScreen = null;
 let typingIndicator = null;
 let uploadingCount = 0;
+let messengerUploadErrorModal = null;
 let typingTimer = null;
 let messagesPage = 1;
 let hasMoreMessages = true;
@@ -453,24 +454,75 @@ async function sendMessage(event) {
     }
 }
 
+function getMessengerUploadErrorModal() {
+    if (!messengerUploadErrorModal) {
+        const wrapper = document.createElement('div');
+        wrapper.id = 'messenger-upload-error-modal';
+        wrapper.className = 'fixed inset-0 z-50 hidden flex items-center justify-center p-4';
+        wrapper.setAttribute('role', 'dialog');
+        wrapper.setAttribute('aria-modal', 'true');
+        wrapper.innerHTML = `
+            <div class="fixed inset-0 bg-black/50" aria-hidden="true" onclick="closeMessengerUploadError()"></div>
+            <div class="relative w-full max-w-sm transform overflow-hidden rounded-xl bg-fb-surface text-fb-text dark:bg-zinc-900 dark:text-zinc-100 shadow-xl transition-all">
+                <div class="flex items-center justify-between border-b border-fb-border p-4 dark:border-zinc-800">
+                    <h2 class="text-lg font-semibold">${__('messenger.upload_error')}</h2>
+                    <button type="button" onclick="closeMessengerUploadError()" class="rounded-lg p-1 text-fb-muted hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="إغلاق">×</button>
+                </div>
+                <div class="p-4">
+                    <p id="messenger-upload-error-message" class="text-sm"></p>
+                </div>
+                <div class="p-4 border-t border-fb-border dark:border-zinc-800 flex justify-end">
+                    <button type="button" onclick="closeMessengerUploadError()" class="rounded-lg bg-fb-blue px-4 py-2 text-sm font-semibold text-white hover:bg-fb-blue/90 dark:bg-zinc-800 dark:hover:bg-zinc-700">${__('messenger.js.ok')}</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(wrapper);
+        messengerUploadErrorModal = wrapper;
+    }
+    return messengerUploadErrorModal;
+}
+
+window.showMessengerUploadError = function(message) {
+    const modal = getMessengerUploadErrorModal();
+    const msgEl = modal.querySelector('#messenger-upload-error-message');
+    if (msgEl) msgEl.textContent = message;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+};
+
+window.closeMessengerUploadError = function() {
+    if (messengerUploadErrorModal) {
+        messengerUploadErrorModal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+};
+
 function handleMediaSelect(event) {
     const files = Array.from(event.target.files || []).slice(0, 10);
     if (files.length === 0) return;
-    if (event.target.files.length > 10) alert('You can attach up to 10 files.');
 
     mediaPreviews.innerHTML = '';
     uploadedMediaIds.innerHTML = '';
 
+    if (event.target.files.length > 10) {
+        showMessengerUploadError(__('messenger.js.max_files'));
+        return;
+    }
+
     const queue = [];
+    let sizeErrorShown = false;
     for (const file of files) {
         const maxSize = file.type.startsWith('video/') ? 2 * 1024 * 1024 * 1024 : 50 * 1024 * 1024;
         const preview = makeMediaPreview(file);
         mediaPreviews.appendChild(preview);
 
         if (file.size > maxSize) {
-            preview.querySelector('.upload-status').textContent = file.type.startsWith('video/')
-                ? __('messenger.js.video_max')
-                : __('messenger.js.image_max');
+            if (!sizeErrorShown) {
+                showMessengerUploadError(file.type.startsWith('video/')
+                    ? __('messenger.js.video_max')
+                    : __('messenger.js.image_max'));
+                sizeErrorShown = true;
+            }
             preview.dataset.failed = 'true';
             continue;
         }

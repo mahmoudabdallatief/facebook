@@ -15,6 +15,7 @@
         window.MESSENGER_TRANSLATIONS = {
             messenger: {
                 no_more_messages: @json(__('messenger.no_more_messages')),
+                upload_error: @json(__('messenger.upload_error')),
                 js: @json(__('messenger.js')),
             },
         };
