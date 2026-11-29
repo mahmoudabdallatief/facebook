@@ -25,7 +25,7 @@
                 </div>
                 <form method="POST" action="{{ route('settings.privacy') }}" class="flex items-center gap-2">
                     @csrf @method('PATCH')
-                    <input type="hidden" name="profile_locked" value="1">
+                    <input type="hidden" name="profile_locked" value="0">
                     <label class="relative inline-flex items-center cursor-pointer">
                         <input type="checkbox" name="profile_locked" value="1"
                             class="sr-only peer"
