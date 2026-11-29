@@ -114,25 +114,14 @@
         </div>
 
         <div id="comments-list-{{ $post->id }}" data-empty-message="{{ __('app.no_comments_yet') }}" data-deleted-message="{{ __('app.comment_deleted') }}" class="p-4 border-t border-fb-border dark:border-zinc-800">
-            @php
-                $commentsCollection = $post->relationLoaded('allComments')
-                    ? $post->allComments
-                    : $post->allComments()->with(['user', 'reactions.user'])->get();
-                $postComments = \App\Models\Comment::buildTree($commentsCollection);
-            @endphp
-            @if(empty($postComments))
-                <p class="text-xs text-center text-fb-muted dark:text-zinc-500 py-4">{{ __('app.no_comments_yet') }}</p>
-            @else
-                @foreach($postComments as $comment)
-                    <x-comment
-                        :comment="$comment"
-                        :user-reaction="$comment->userReaction($me)"
-                        :can-edit="$me && $me->id === $comment->user_id"
-                        :can-delete="$me && $me->id === $comment->user_id"
-                        :depth="0"
-                    />
-                @endforeach
-            @endif
+            <div id="comments-container-{{ $post->id }}">
+                @php
+                    $commentsCollection = $post->relationLoaded('allComments')
+                        ? $post->allComments
+                        : $post->allComments()->with(['user', 'reactions.user'])->get();
+                @endphp
+                @include('components.comments-tree', ['post' => $post, 'comments' => \App\Models\Comment::buildTree($commentsCollection)])
+            </div>
         </div>
     </div>
 </article>

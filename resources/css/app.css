@@ -60,6 +60,11 @@ main :is(p, a, button, span) { overflow-wrap: break-word; word-break: normal; }
 .comment-children { min-width: 0; }
 .comment-node textarea { min-width: 0; }
 
+.profile-timeline-card { padding: .75rem; }
+@media (min-width: 640px) {
+    .profile-timeline-card { padding: 1.25rem; }
+}
+
 .page-skeleton {
     position: fixed;
     inset: 0;
@@ -100,8 +105,10 @@ main :is(p, a, button, span) { overflow-wrap: break-word; word-break: normal; }
 }
 @media (max-width: 640px) {
     .app-main .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
-    .comment-node-reply { margin-inline-start: .45rem; padding-inline-start: .5rem; }
+    .comment-node-reply { margin-inline-start: .2rem; padding-inline-start: .4rem; }
     .comment-node form button { flex: 0 0 auto; }
+    .comment-node form { gap: .4rem; }
+    .comment-node textarea { font-size: 16px; }
     .page-skeleton { padding: 5.5rem .75rem 1rem; }
 }
 @media (max-width: 380px) {

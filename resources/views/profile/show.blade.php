@@ -13,7 +13,7 @@
 @section('seo_schema', \App\Services\SEOService::personSchema($profileUser))
 
 @section('content')
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto w-full max-w-5xl">
     <x-card center>
         <div class="flex flex-col items-center gap-4">
             @if($profileUser->avatarUrl())
@@ -97,7 +97,7 @@
         @endif --}}
     @endauth
 
-    <x-card :title="__('app.timeline')" class="mt-4">
+    <x-card :title="__('app.timeline')" class="profile-timeline-card mt-4">
         <div id="profile-posts-container" data-infinite-container="#profile-posts-container" class="space-y-4">
             @if($posts->isNotEmpty())
                 @include('profile._posts', ['posts' => $posts])
