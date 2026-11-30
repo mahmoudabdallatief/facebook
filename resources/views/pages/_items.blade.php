@@ -24,9 +24,6 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <h2 class="text-base font-semibold text-fb-text dark:text-zinc-100 truncate">{{ $page->name }}</h2>
-                        @if($page->is_verified)
-                            <span class="inline-flex items-center gap-0.5 rounded bg-fb-blue/10 px-1.5 py-0.5 text-[10px] text-fb-blue">{{ __('app.verified') }}</span>
-                        @endif
                     </div>
                     <div class="text-xs text-fb-muted dark:text-zinc-500 mb-1">{{ __('app.page') }}</div>
                     @if($page->description)

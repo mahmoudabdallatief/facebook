@@ -31,11 +31,6 @@
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-2xl font-bold leading-tight">{{ $page->name }}</h1>
-                        @if($page->is_verified)
-                            <span class="text-fb-blue" title="{{ __('app.verified') }}" aria-label="{{ __('app.verified') }}">
-                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.4 1 3 3 1-.4 3.2L23 12l-2.1 2.4.4 3.2-3 1-1 3-3.2-.4L12 23l-2.4-2.1-3.2.4-1-3-3-1 .4-3.2L1 12l2.1-2.4-.4-3.2 3-1 1-3 3.2.4L12 2z"/><path d="M10.5 15.5l-3-3 1.4-1.4 1.6 1.6 3.9-3.9 1.4 1.4-5.3 5.3z" fill="#fff"/></svg>
-                            </span>
-                        @endif
                     </div>
                     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fb-muted dark:text-zinc-400">
                         <span>{{ __('app.page') }}</span>
