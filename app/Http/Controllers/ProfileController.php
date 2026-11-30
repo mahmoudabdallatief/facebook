@@ -84,6 +84,7 @@ class ProfileController extends Controller
 
         $posts = $user->posts()
             ->whereNull('group_id')
+            ->whereNull('page_id')
             ->withFeedRelations($viewer)
             ->when(! empty($blockedIds), function ($q) use ($blockedIds): void {
                 $q->whereNotIn('user_id', $blockedIds)
@@ -112,6 +113,7 @@ class ProfileController extends Controller
 
         $posts = $user->posts()
             ->whereNull('group_id')
+            ->whereNull('page_id')
             ->withFeedRelations($viewer)
             ->when(! empty($blockedIds), function ($q) use ($blockedIds): void {
                 $q->whereNotIn('user_id', $blockedIds)
