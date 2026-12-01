@@ -4,8 +4,14 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 
-use App\Models\{Group, Page, User};
+use App\Models\{Comment, Group, Page, Post, PostMedia, User};
+use App\Models\User;
+use App\Models\Page;
+use App\Models\Group;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 class SEOController extends Controller
 {
     public function robots(): Response
