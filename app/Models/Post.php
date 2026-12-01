@@ -206,6 +206,53 @@ class Post extends Model
         });
     }
 
+    /** Keep community posts in the feed limited to communities the viewer follows or joined. */
+    public function scopeInFeedFor(Builder $query, ?User $viewer): Builder
+    {
+        if ($viewer === null) {
+            return $query->whereNull('page_id')->whereNull('group_id');
+        }
+
+        $viewerId = $viewer->getKey();
+
+        return $query->where(function (Builder $feed) use ($viewerId): void {
+            // Personal posts remain governed by visibility and friendship rules.
+            $feed->where(function (Builder $personal): void {
+                $personal->whereNull('page_id')->whereNull('group_id');
+            })
+            ->orWhere(function (Builder $pagePosts) use ($viewerId): void {
+                $pagePosts->whereNotNull('page_id')
+                    ->whereExists(function ($membership) use ($viewerId): void {
+                        $membership->selectRaw('1')->from('pages')
+                            ->whereColumn('pages.id', 'posts.page_id')
+                            ->where(function ($page) use ($viewerId): void {
+                                $page->where('pages.user_id', $viewerId)
+                                    ->orWhereExists(function ($member) use ($viewerId): void {
+                                        $member->selectRaw('1')->from('page_members')
+                                            ->whereColumn('page_members.page_id', 'pages.id')
+                                            ->where('page_members.user_id', $viewerId);
+                                    });
+                            });
+                    });
+            })
+            ->orWhere(function (Builder $groupPosts) use ($viewerId): void {
+                $groupPosts->whereNotNull('group_id')
+                    ->whereExists(function ($membership) use ($viewerId): void {
+                        $membership->selectRaw('1')->from('groups')
+                            ->whereColumn('groups.id', 'posts.group_id')
+                            ->where(function ($group) use ($viewerId): void {
+                                $group->where('groups.user_id', $viewerId)
+                                    ->orWhereExists(function ($member) use ($viewerId): void {
+                                        $member->selectRaw('1')->from('group_members')
+                                            ->whereColumn('group_members.group_id', 'groups.id')
+                                            ->where('group_members.user_id', $viewerId);
+                                    });
+                            });
+                    });
+            });
+        });
+    }
+
     public function isOwnedBy(User $user): bool
     {
         return $this->user_id === $user->id;
