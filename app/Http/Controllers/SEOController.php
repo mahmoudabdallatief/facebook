@@ -7,11 +7,6 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 
 use App\Models\{Comment, Group, Page, Post, PostMedia, User};
-use App\Models\User;
-use App\Models\Page;
-use App\Models\Group;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 class SEOController extends Controller
 {
     public function robots(): Response
