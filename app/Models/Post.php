@@ -2,17 +2,20 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\HasReactions;
 use Illuminate\Database\Eloquent\{Builder, Model};
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
-use App\Models\PostMedia;
-use App\Models\User;
+
+use App\Models\Concerns\HasReactions;
+use App\Models\{Comment, Group, Page, PostMedia, User};
 
 class Post extends Model
 {
     use HasReactions;
     protected $fillable = [
         'user_id',
+        'page_id',
+        'group_id',
+        'original_post_id',
         'body',
         'visibility',
     ];

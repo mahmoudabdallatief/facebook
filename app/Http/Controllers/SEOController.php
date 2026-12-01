@@ -6,9 +6,6 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 
 use App\Models\{Group, Page, User};
-use App\Models\User;
-use App\Models\Page;
-use App\Models\Group;
 class SEOController extends Controller
 {
     public function robots(): Response

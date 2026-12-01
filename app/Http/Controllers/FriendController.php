@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Friendship;
 use App\Models\User;
+use App\Notifications\ActivityNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -196,6 +197,11 @@ class FriendController extends Controller
                 if ($existing->friend_id === $auth->id) {
                     $existing->update(['status' => 'accepted', 'accepted_at' => now()]);
 
+                    $existing->user->notify(new ActivityNotification('friend_accepted', [
+                        'user_id' => $auth->id,
+                        'user_name' => $auth->name,
+                    ]));
+
                     return back()->with('status', __('app.friend_request_accepted'));
                 }
 
@@ -209,6 +215,11 @@ class FriendController extends Controller
             'status' => 'pending',
         ]);
 
+        $user->notify(new ActivityNotification('friend_request', [
+            'user_id' => $auth->id,
+            'user_name' => $auth->name,
+        ]));
+
         return back()->with('status', __('app.friend_request_sent'));
     }
 
@@ -219,6 +230,11 @@ class FriendController extends Controller
         $this->authorize('update', $friendship);
 
         $friendship->update(['status' => 'accepted', 'accepted_at' => now()]);
+
+        $friendship->user->notify(new ActivityNotification('friend_accepted', [
+            'user_id' => $auth->id,
+            'user_name' => $auth->name,
+        ]));
 
         return back()->with('status', __('app.friend_request_accepted'));
     }
