@@ -39,6 +39,6 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
         Auth::login($user);
 
-        return redirect()->route('verification.notice');
+        return redirect()->route('verification.notice')->with('status', __('app.registration_success'));
     }
 }
