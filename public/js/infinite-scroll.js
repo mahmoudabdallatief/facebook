@@ -11,9 +11,18 @@ window.initInfiniteScroll = function initInfiniteScroll(sentinel) {
   let page = parseInt(sentinel.dataset.nextPage || '2', 10) || 2;
   let hasMore = sentinel.dataset.hasMore === 'true';
   let loading = false;
+  let requestVersion = 0;
 
   const rootEl = sentinel.dataset.root ? document.querySelector(sentinel.dataset.root) : null;
   const btn = sentinel.dataset.loadMoreBtn ? document.querySelector(sentinel.dataset.loadMoreBtn) : null;
+
+  function sentinelIsNearViewport() {
+    const rect = sentinel.getBoundingClientRect();
+    const rootRect = rootEl?.getBoundingClientRect();
+    const top = rootRect ? rootRect.top : 0;
+    const bottom = rootRect ? rootRect.bottom : window.innerHeight;
+    return rect.bottom >= top - 250 && rect.top <= bottom + 250;
+  }
 
   async function loadMore() {
     if (loading || !hasMore) return;
@@ -22,9 +31,13 @@ window.initInfiniteScroll = function initInfiniteScroll(sentinel) {
       btn.disabled = true;
       btn.textContent = loadingText;
     }
+    const version = requestVersion;
+    let loadedSuccessfully = false;
     try {
-      const sep = url.includes('?') ? '&' : '?';
-      const response = await fetch(`${url}${sep}page=${page}`, {
+      const currentUrl = sentinel.dataset.url || url;
+      const currentPage = parseInt(sentinel.dataset.nextPage || String(page), 10) || page;
+      const sep = currentUrl.includes('?') ? '&' : '?';
+      const response = await fetch(`${currentUrl}${sep}page=${currentPage}`, {
         headers: {
           'Accept': 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
@@ -33,6 +46,8 @@ window.initInfiniteScroll = function initInfiniteScroll(sentinel) {
       });
       if (!response.ok) throw new Error('Failed to load more');
       const data = await response.json();
+      if (version !== requestVersion) return;
+      loadedSuccessfully = true;
       if (data.html) {
         container.insertAdjacentHTML('beforeend', data.html);
       }
@@ -57,7 +72,12 @@ window.initInfiniteScroll = function initInfiniteScroll(sentinel) {
         btn.textContent = label;
       }
     } finally {
-      loading = false;
+      if (version === requestVersion) loading = false;
+      if (loadedSuccessfully && hasMore) {
+        requestAnimationFrame(() => {
+          if (!loading && hasMore && sentinelIsNearViewport()) loadMore();
+        });
+      }
     }
   }
 
@@ -72,6 +92,16 @@ window.initInfiniteScroll = function initInfiniteScroll(sentinel) {
 
   window.__infiniteLoaders[id] = loadMore;
   sentinel._loadMore = loadMore;
+  sentinel._resetInfiniteScroll = function (nextPage = 2, more = true) {
+    requestVersion++;
+    page = nextPage;
+    hasMore = more;
+    loading = false;
+    sentinel.dataset.nextPage = String(nextPage);
+    sentinel.dataset.hasMore = more ? 'true' : 'false';
+    if (more) observer.observe(sentinel);
+    else observer.unobserve(sentinel);
+  };
 };
 
 document.addEventListener('DOMContentLoaded', () => {

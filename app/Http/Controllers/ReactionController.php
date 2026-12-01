@@ -23,6 +23,10 @@ class ReactionController extends Controller
 
         $this->authorize('view', $post);
 
+        if ($user->hasBlockRelationWith($post->user)) {
+            return response()->json(['success' => false, 'message' => __('app.post_blocked_interaction')], 403);
+        }
+
         $existing = $post->reactions()->where('user_id', $user->id)->first();
 
         if ($existing) {

@@ -209,6 +209,32 @@ class Post extends Model
         });
     }
 
+    /**
+     * Exclude posts authored by users the viewer has a block relation with, and
+     * shares of posts authored by those users, so neither side of a block sees
+     * the other's content.
+     */
+    public function scopeNotBlockedBy(Builder $query, ?User $viewer): Builder
+    {
+        if ($viewer === null) {
+            return $query;
+        }
+
+        $blockedIds = $viewer->blockedRelationUserIds();
+
+        if (empty($blockedIds)) {
+            return $query;
+        }
+
+        return $query->whereNotIn('user_id', $blockedIds)
+            ->whereNotExists(function ($q) use ($blockedIds): void {
+                $q->selectRaw('1')
+                    ->from('posts AS original')
+                    ->whereColumn('original.id', 'posts.original_post_id')
+                    ->whereIn('original.user_id', $blockedIds);
+            });
+    }
+
     /** Keep community posts in the feed limited to communities the viewer follows or joined. */
     public function scopeInFeedFor(Builder $query, ?User $viewer): Builder
     {

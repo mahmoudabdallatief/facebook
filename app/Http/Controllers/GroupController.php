@@ -105,6 +105,7 @@ class GroupController extends Controller
             ? $group->posts()
                 ->withFeedRelations($user)
                 ->visibleTo($user)
+                ->notBlockedBy($user)
                 ->latest()
                 ->paginate(10)
                 ->withQueryString()
@@ -128,6 +129,7 @@ class GroupController extends Controller
         $posts = $group->posts()
             ->withFeedRelations($user)
             ->visibleTo($user)
+            ->notBlockedBy($user)
             ->latest()
             ->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
 

@@ -101,6 +101,7 @@ class SearchController extends Controller
         $q = Post::query()
             ->withFeedRelations($viewer)
             ->visibleTo($viewer)
+            ->notBlockedBy($viewer)
             ->whereRaw('MATCH(body) AGAINST(? IN BOOLEAN MODE)', [$booleanQuery])
             ->latest();
 
@@ -134,6 +135,7 @@ class SearchController extends Controller
         $q = Post::query()
             ->withFeedRelations($viewer)
             ->visibleTo($viewer)
+            ->notBlockedBy($viewer)
             ->whereNotNull('original_post_id')
             ->where(function ($q2) use ($booleanQuery): void {
                 $q2->whereRaw('MATCH(body) AGAINST(? IN BOOLEAN MODE)', [$booleanQuery])

@@ -764,7 +764,7 @@ function closeNewChatModal() {
 async function searchUsers(query) {
     if (!newChatResults) return;
 
-    if (!query || query.length < 2) {
+    if (!query || query.length < 1) {
         newChatResults.innerHTML = '';
         return;
     }

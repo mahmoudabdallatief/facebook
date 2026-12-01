@@ -198,7 +198,7 @@ class MessengerController extends Controller
         $query = $request->get('q', '');
         $user = $request->user();
 
-        if (mb_strlen($query) < 2) {
+        if (mb_strlen($query) < 1) {
             return response()->json(['users' => []]);
         }
 

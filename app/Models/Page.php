@@ -123,7 +123,22 @@ class Page extends Model
 
     public function canView(?User $viewer): bool
     {
-        return $this->type === 'page';
+        if ($this->type !== 'page') {
+            return false;
+        }
+
+        if ($viewer !== null && $this->user_id !== $viewer->id) {
+            $blocked = UserBlock::query()
+                ->where('user_id', $this->user_id)
+                ->where('blocked_user_id', $viewer->id)
+                ->exists();
+
+            if ($blocked && $this->isMember($viewer)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function isOwnedBy(User $user): bool

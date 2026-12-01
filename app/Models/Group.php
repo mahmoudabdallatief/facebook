@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\HasReactions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Concerns\HasReactions;
 
 class Group extends Model
 {
@@ -115,7 +115,6 @@ class Group extends Model
         return $query->where(function (Builder $q) use ($viewerId): void {
             $q->where('privacy', 'public')
                 ->orWhere('user_id', $viewerId)
-                ->orWhere('privacy', 'private')
                 ->orWhereExists(function ($q2) use ($viewerId): void {
                     $q2->selectRaw('1')
                         ->from('group_members')

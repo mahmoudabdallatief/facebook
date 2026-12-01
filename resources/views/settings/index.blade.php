@@ -66,7 +66,7 @@
                 <br>
                 <!-- مربع البحث -->
                 <div class="space-y-2">
-                    <input type="text" id="blocked-search" value="{{ $blockedSearch }}" placeholder="{{ __('app.search_blocked_users') }}"
+                    <input type="text" id="blocked-search" value="{{ $blockedSearch }}" data-url="{{ route('settings.blocked-infinite') }}" placeholder="{{ __('app.search_blocked_users') }}"
                         class="w-full rounded-lg border border-fb-border bg-white px-3 py-2 text-sm shadow-sm outline-none ring-fb-blue/30 focus:border-fb-blue focus:ring-4 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
                 </div>
                 <br>
@@ -79,7 +79,7 @@
                 </div>
 
                 @if($blockedUsers->hasMorePages())
-                    <div id="blocked-sentinel" data-infinite-sentinel data-url="{{ route('settings.blocked-infinite', ['blocked_search' => $blockedSearch]) }}" data-next-page="{{ $blockedUsers->currentPage() + 1 }}" data-has-more="true" data-container="#blocked-list" class="h-4"></div>
+                    <div id="blocked-sentinel" data-infinite-sentinel data-base-url="{{ route('settings.blocked-infinite') }}" data-url="{{ route('settings.blocked-infinite', ['blocked_search' => $blockedSearch]) }}" data-next-page="{{ $blockedUsers->currentPage() + 1 }}" data-has-more="true" data-container="#blocked-list" class="h-4"></div>
                 @else
                     <div class="text-center py-4 text-xs text-fb-muted dark:text-zinc-500">{{ __('app.no_more_blocked') }}</div>
                 @endif
@@ -192,7 +192,6 @@
         (function () {
             const searchInput = document.getElementById('blocked-search');
             const blockedList = document.getElementById('blocked-list');
-            const radioButtons = document.querySelectorAll('input[name="blocked_user_id"]');
             const unblockBtn = document.getElementById('unblock-selected-btn');
             const unblockIdInput = document.getElementById('unblock-selected-id');
             const unblockForm = document.getElementById('unblock-selected-form');
@@ -201,28 +200,72 @@
 
             if (!searchInput || !blockedList) return;
 
-            let searchTimer;
-            searchInput.addEventListener('input', function () {
-                clearTimeout(searchTimer);
-                searchTimer = setTimeout(() => {
-                    const url = new URL(window.location.href);
-                    const term = searchInput.value.trim();
-                    if (term) url.searchParams.set('blocked_search', term);
-                    else url.searchParams.delete('blocked_search');
-                    url.searchParams.delete('page');
-                    window.location.assign(url.toString());
-                }, 350);
-            });
+            function debounce(fn, delay) {
+                let timer;
+                return function (...args) {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => fn.apply(this, args), delay);
+                };
+            }
 
-            radioButtons.forEach(function (radio) {
-                radio.addEventListener('change', function () {
-                    unblockIdInput.value = this.value;
-                    unblockBtn.disabled = false;
-                    blockedList.querySelectorAll('.blocked-item').forEach(function (el) {
-                        el.classList.remove('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
+            const sentinel = document.getElementById('blocked-sentinel');
+
+            let searchController = null;
+            let searchVersion = 0;
+
+            async function filterBlockedItems() {
+                const version = ++searchVersion;
+                searchController?.abort();
+                searchController = new AbortController();
+                const url = new URL(searchInput.dataset.url, window.location.origin);
+                url.searchParams.set('blocked_search', searchInput.value.trim());
+                if (sentinel) {
+                    sentinel.dataset.url = url.toString();
+                    sentinel.dataset.nextPage = '2';
+                    sentinel.dataset.hasMore = 'false';
+                    sentinel.style.display = 'none';
+                    sentinel._resetInfiniteScroll?.(2, false);
+                }
+                blockedList.setAttribute('aria-busy', 'true');
+                try {
+                    const response = await fetch(`${url}&page=1`, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                        },
+                        signal: searchController.signal,
                     });
-                    this.closest('.blocked-item').classList.add('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
+                    if (!response.ok) throw new Error('Failed to search blocked users');
+                    const data = await response.json();
+                    if (version !== searchVersion) return;
+                    blockedList.innerHTML = data.html || '<p class="py-3 text-center text-sm text-fb-muted dark:text-zinc-400">{{ addslashes(__('app.no_blocked_users')) }}</p>';
+                    if (sentinel) {
+                        sentinel.dataset.nextPage = data.next_page ?? '2';
+                        sentinel.dataset.hasMore = data.has_more ? 'true' : 'false';
+                        sentinel.style.display = data.has_more ? '' : 'none';
+                        sentinel._resetInfiniteScroll?.(data.next_page ?? 2, data.has_more === true);
+                    }
+                    unblockIdInput.value = '';
+                    unblockBtn.disabled = true;
+                } catch (error) {
+                    if (error.name !== 'AbortError') console.error(error);
+                } finally {
+                    if (version === searchVersion) blockedList.removeAttribute('aria-busy');
+                }
+            }
+
+            searchInput.addEventListener('input', debounce(filterBlockedItems, 300));
+
+            blockedList.addEventListener('change', function (event) {
+                const radio = event.target.closest('input[name="blocked_user_id"]');
+                if (!radio) return;
+                unblockIdInput.value = radio.value;
+                unblockBtn.disabled = false;
+                blockedList.querySelectorAll('.blocked-item').forEach(function (el) {
+                    el.classList.remove('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
                 });
+                radio.closest('.blocked-item').classList.add('ring-2', 'ring-fb-blue', 'bg-zinc-50', 'dark:bg-zinc-800');
             });
 
             blockedList.addEventListener('click', function (e) {

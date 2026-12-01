@@ -18,6 +18,7 @@ class PostController extends Controller
         $posts = Post::query()
             ->withFeedRelations($user)
             ->visibleTo($user)
+            ->notBlockedBy($user)
             ->inFeedFor($user)
             ->latest()
             ->paginate(10)
@@ -36,6 +37,7 @@ class PostController extends Controller
         $posts = Post::query()
             ->withFeedRelations($user)
             ->visibleTo($user)
+            ->notBlockedBy($user)
             ->inFeedFor($user)
             ->latest()
             ->paginate(10, ['*'], 'page', (int) $request->get('page', 1));

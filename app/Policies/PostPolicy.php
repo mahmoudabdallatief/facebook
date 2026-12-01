@@ -9,6 +9,10 @@ class PostPolicy
 {
     public function view(?User $user, Post $post): bool
     {
+        if ($user !== null && $user->hasBlockRelationWith($post->user)) {
+            return false;
+        }
+
         return $post->canView($user);
     }
 
