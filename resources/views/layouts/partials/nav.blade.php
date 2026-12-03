@@ -88,13 +88,21 @@
     var countEl = document.getElementById('notif-count');
     if(!badge || !countEl) return;
     function update(){
-        fetch('{{ route('notifications.unread-count') }}')
-            .then(function(r){ return r.json(); })
+        fetch('{{ route('notifications.unread-count') }}', {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+            .then(function(r){
+                if (!r.ok) return null;
+                return r.json();
+            })
             .then(function(data){
+                if (!data) return;
                 var c = parseInt(data.count || 0, 10);
                 countEl.textContent = c > 9 ? '9+' : c;
                 badge.classList.toggle('hidden', c <= 0);
-            });
+            })
+            .catch(function(){});
     }
     update();
     setInterval(update, 30000);
