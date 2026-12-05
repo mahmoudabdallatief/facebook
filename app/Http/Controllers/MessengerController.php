@@ -21,24 +21,19 @@ class MessengerController extends Controller
 
         $blockedIds = $user->blockedRelationUserIds();
 
-        // إنشاء محادثات تلقائية للأصدقاء الذين ليس لديهم محادثة بعد (باستثناء المحظورين)
-        $existingPartnerIds = Conversation::query()
-            ->where('user_one_id', $user->id)
-            ->orWhere('user_two_id', $user->id)
-            ->get(['user_one_id', 'user_two_id'])
-            ->map(fn (Conversation $c) => $c->user_one_id === $user->id ? $c->user_two_id : $c->user_one_id)
-            ->flip();
-
-        foreach ($user->friends() as $friend) {
-            if (! in_array($friend->id, $blockedIds, true) && ! $existingPartnerIds->has($friend->id)) {
-                Conversation::getOrCreate($user, $friend);
-            }
-        }
+        $friendIds = $user->friends()->pluck('id');
 
         $conversations = Conversation::query()
             ->where(function ($q) use ($user) {
                 $q->where('user_one_id', $user->id)
                     ->orWhere('user_two_id', $user->id);
+            })
+            ->where(function ($q) use ($user, $friendIds) {
+                $q->whereHas('messages')
+                    ->orWhere(function ($q) use ($user, $friendIds) {
+                        $q->where('user_one_id', $user->id)->whereIn('user_two_id', $friendIds)
+                            ->orWhere('user_two_id', $user->id)->whereIn('user_one_id', $friendIds);
+                    });
             })
             ->when(! empty($blockedIds), function ($q) use ($user, $blockedIds) {
                 $q->whereNot(function ($q) use ($user, $blockedIds) {
@@ -82,11 +77,19 @@ class MessengerController extends Controller
         $user->loadMissing(['friendsOfMine', 'friendOf', 'blocks', 'blockedBy']);
 
         $blockedIds = $user->blockedRelationUserIds();
+        $friendIds = $user->friends()->pluck('id');
 
         $conversations = Conversation::query()
             ->where(function ($q) use ($user) {
                 $q->where('user_one_id', $user->id)
                     ->orWhere('user_two_id', $user->id);
+            })
+            ->where(function ($q) use ($user, $friendIds) {
+                $q->whereHas('messages')
+                    ->orWhere(function ($q) use ($user, $friendIds) {
+                        $q->where('user_one_id', $user->id)->whereIn('user_two_id', $friendIds)
+                            ->orWhere('user_two_id', $user->id)->whereIn('user_one_id', $friendIds);
+                    });
             })
             ->when(! empty($blockedIds), function ($q) use ($user, $blockedIds) {
                 $q->whereNot(function ($q) use ($user, $blockedIds) {
