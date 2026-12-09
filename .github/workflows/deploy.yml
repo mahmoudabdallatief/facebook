@@ -86,3 +86,4 @@ jobs:
             **/.github/**
             **/storage/logs/**
             **/storage/framework/cache/data/**
+            **/public/favicon.ico
