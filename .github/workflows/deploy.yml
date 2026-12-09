@@ -16,9 +16,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Download project
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Setup PHP
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -26,6 +28,7 @@ jobs:
           extensions: mbstring, bcmath, ctype, curl, dom, fileinfo, gd, intl, openssl, pdo_mysql, tokenizer, xml, zip
           coverage: none
 
+      # 3. Install Laravel dependencies
       - name: Install Composer Dependencies
         run: |
           composer install \
@@ -34,24 +37,35 @@ jobs:
             --optimize-autoloader \
             --no-interaction
 
+      # 4. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: npm
 
+      # 5. Install frontend dependencies
       - name: Install NPM Dependencies
         run: npm ci
 
+      # 6. Build frontend
       - name: Build Frontend
         run: npm run build
 
+      # 7. Prepare deployment
       - name: Prepare Deployment
         run: |
           rm -rf node_modules
           rm -rf tests
           rm -rf .git
 
+      # 8. Check empty files
+      - name: Find Empty Files
+        run: |
+          echo "Checking for zero-byte files..."
+          find . -type f -empty -print
+
+      # 9. Deploy to InfinityFree
       - name: Deploy to InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -72,4 +86,3 @@ jobs:
             **/.github/**
             **/storage/logs/**
             **/storage/framework/cache/data/**
-
