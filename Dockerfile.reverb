@@ -1,0 +1,32 @@
+
+FROM php:8.2-cli-bookworm
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    libzip-dev \
+    && docker-php-ext-install \
+    pcntl \
+    sockets \
+    zip \
+    pdo_mysql \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+# Copy Laravel project
+COPY . .
+
+# Install production dependencies
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-interaction
+
+# Start Reverb on Render's assigned port
+CMD ["sh", "-c", "php artisan reverb:start --host=0.0.0.0 --port=${PORT:-10000}"]
