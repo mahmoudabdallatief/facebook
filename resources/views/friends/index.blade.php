@@ -6,28 +6,6 @@
 <div class="space-y-6">
     <h1 class="text-2xl font-bold">{{ __('app.friends_and_following') }}</h1>
 
-    @if($pendingIncoming->isNotEmpty())
-        <x-card :title="__('app.friend_requests')">
-            <div id="incoming-container" data-infinite-container="#incoming-container" class="divide-y divide-fb-border dark:divide-zinc-800">
-                @include('friends._incoming', ['requests' => $pendingIncoming])
-            </div>
-            @if($pendingIncoming->hasMorePages())
-                <div id="incoming-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.incoming') }}" data-next-page="{{ $pendingIncoming->currentPage() + 1 }}" data-has-more="true" data-container="#incoming-container" class="h-4"></div>
-            @endif
-        </x-card>
-    @endif
-
-    @if($pendingOutgoing->isNotEmpty())
-        <x-card :title="__('app.sent_requests')">
-            <div id="outgoing-container" data-infinite-container="#outgoing-container" class="divide-y divide-fb-border dark:divide-zinc-800">
-                @include('friends._outgoing', ['requests' => $pendingOutgoing])
-            </div>
-            @if($pendingOutgoing->hasMorePages())
-                <div id="outgoing-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.outgoing') }}" data-next-page="{{ $pendingOutgoing->currentPage() + 1 }}" data-has-more="true" data-container="#outgoing-container" class="h-4"></div>
-            @endif
-        </x-card>
-    @endif
-
     <div class="space-y-6">
         <x-card :title="__('app.your_friends')">
             @if($friendships->isEmpty())
@@ -41,6 +19,28 @@
                 @endif
             @endif
         </x-card>
+
+        @if($pendingIncoming->isNotEmpty())
+            <x-card :title="__('app.friend_requests')">
+                <div id="incoming-container" data-infinite-container="#incoming-container" class="divide-y divide-fb-border dark:divide-zinc-800">
+                    @include('friends._incoming', ['requests' => $pendingIncoming])
+                </div>
+                @if($pendingIncoming->hasMorePages())
+                    <div id="incoming-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.incoming') }}" data-next-page="{{ $pendingIncoming->currentPage() + 1 }}" data-has-more="true" data-container="#incoming-container" class="h-4"></div>
+                @endif
+            </x-card>
+        @endif
+
+        @if($pendingOutgoing->isNotEmpty())
+            <x-card :title="__('app.sent_requests')">
+                <div id="outgoing-container" data-infinite-container="#outgoing-container" class="divide-y divide-fb-border dark:divide-zinc-800">
+                    @include('friends._outgoing', ['requests' => $pendingOutgoing])
+                </div>
+                @if($pendingOutgoing->hasMorePages())
+                    <div id="outgoing-sentinel" data-infinite-sentinel data-url="{{ route('friends.infinite.requests.outgoing') }}" data-next-page="{{ $pendingOutgoing->currentPage() + 1 }}" data-has-more="true" data-container="#outgoing-container" class="h-4"></div>
+                @endif
+            </x-card>
+        @endif
 
         <x-card :title="__('app.friend_suggestions')">
             @if($suggestions->isEmpty())
