@@ -311,16 +311,16 @@ class SettingsController extends Controller
             }
         }
 
-        $deleted = DB::transaction(function () use ($user): bool {
+        $deleted = DB::transaction(function () use ($user): int {
             // Sessions and reset tokens are not constrained to users by foreign keys.
             DB::table('sessions')->where('user_id', $user->id)->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
 
-            // Delete the account via Eloquent to respect model events and observers.
-            return $user->delete();
+            // Check the affected row count so we don't report success if no user row was deleted.
+            return DB::table('users')->where('id', $user->id)->delete();
         });
 
-        if ($deleted !== true) {
+        if ($deleted !== 1) {
             return back(fallback: route('settings.index'))
                 ->withErrors(['account' => __('app.account_delete_failed')]);
         }
