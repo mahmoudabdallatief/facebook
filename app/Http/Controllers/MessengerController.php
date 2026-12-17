@@ -20,8 +20,14 @@ class MessengerController extends Controller
         $user->loadMissing(['friendsOfMine', 'friendOf', 'blocks', 'blockedBy']);
 
         $blockedIds = $user->blockedRelationUserIds();
+        $friends = $user->friends();
+        $friendIds = $friends->pluck('id');
 
-        $friendIds = $user->friends()->pluck('id');
+        // Give every accepted friend a conversation row so they appear in the
+        // messenger list even before either person has sent a message.
+        foreach ($friends as $friend) {
+            Conversation::getOrCreate($user, $friend);
+        }
 
         $conversations = Conversation::query()
             ->where(function ($q) use ($user) {
@@ -58,6 +64,7 @@ class MessengerController extends Controller
                     ->whereNull('read_at');
             }])
             ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
             ->paginate(10);
 
         $conversations->getCollection()->transform(function ($conversation) use ($user) {
@@ -77,7 +84,12 @@ class MessengerController extends Controller
         $user->loadMissing(['friendsOfMine', 'friendOf', 'blocks', 'blockedBy']);
 
         $blockedIds = $user->blockedRelationUserIds();
-        $friendIds = $user->friends()->pluck('id');
+        $friends = $user->friends();
+        $friendIds = $friends->pluck('id');
+
+        foreach ($friends as $friend) {
+            Conversation::getOrCreate($user, $friend);
+        }
 
         $conversations = Conversation::query()
             ->where(function ($q) use ($user) {
@@ -114,6 +126,7 @@ class MessengerController extends Controller
                     ->whereNull('read_at');
             }])
             ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
             ->paginate(10, ['*'], 'page', (int) $request->get('page', 1));
 
         $conversations->getCollection()->transform(function ($conversation) use ($user) {

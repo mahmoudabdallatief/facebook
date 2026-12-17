@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Friendship;
+use App\Models\Conversation;
 use App\Models\User;
 use App\Notifications\ActivityNotification;
 use Illuminate\Http\JsonResponse;
@@ -196,6 +197,7 @@ class FriendController extends Controller
                 // if they sent to us, accept; else already pending
                 if ($existing->friend_id === $auth->id) {
                     $existing->update(['status' => 'accepted', 'accepted_at' => now()]);
+                    Conversation::getOrCreate($auth, $user);
 
                     $existing->user->notify(new ActivityNotification('friend_accepted', [
                         'user_id' => $auth->id,
@@ -230,6 +232,7 @@ class FriendController extends Controller
         $this->authorize('update', $friendship);
 
         $friendship->update(['status' => 'accepted', 'accepted_at' => now()]);
+        Conversation::getOrCreate($auth, $friendship->user);
 
         $friendship->user->notify(new ActivityNotification('friend_accepted', [
             'user_id' => $auth->id,
@@ -270,6 +273,17 @@ class FriendController extends Controller
             $this->authorize('view', $friendship);
             $friendship->delete();
         }
+
+        Conversation::query()
+            ->where(function ($query) use ($auth, $user): void {
+                $query->where('user_one_id', $auth->id)
+                    ->where('user_two_id', $user->id);
+            })
+            ->orWhere(function ($query) use ($auth, $user): void {
+                $query->where('user_one_id', $user->id)
+                    ->where('user_two_id', $auth->id);
+            })
+            ->delete();
 
         return back()->with('status', __('app.friend_removed'));
     }

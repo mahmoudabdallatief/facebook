@@ -129,11 +129,17 @@ class Page extends Model
 
         if ($viewer !== null && $this->user_id !== $viewer->id) {
             $blocked = UserBlock::query()
-                ->where('user_id', $this->user_id)
-                ->where('blocked_user_id', $viewer->id)
+                ->where(function (Builder $query) use ($viewer): void {
+                    $query->where('user_id', $this->user_id)
+                        ->where('blocked_user_id', $viewer->id);
+                })
+                ->orWhere(function (Builder $query) use ($viewer): void {
+                    $query->where('user_id', $viewer->id)
+                        ->where('blocked_user_id', $this->user_id);
+                })
                 ->exists();
 
-            if ($blocked && $this->isMember($viewer)) {
+            if ($blocked) {
                 return false;
             }
         }

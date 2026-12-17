@@ -106,22 +106,8 @@ class Group extends Model
 
     public function scopeVisibleTo(Builder $query, ?User $viewer): Builder
     {
-        if ($viewer === null) {
-            return $query;
-        }
-
-        $viewerId = $viewer->getKey();
-
-        return $query->where(function (Builder $q) use ($viewerId): void {
-            $q->where('privacy', 'public')
-                ->orWhere('user_id', $viewerId)
-                ->orWhereExists(function ($q2) use ($viewerId): void {
-                    $q2->selectRaw('1')
-                        ->from('group_members')
-                        ->whereColumn('group_members.group_id', 'groups.id')
-                        ->where('group_members.user_id', $viewerId);
-                });
-        });
+        // Group privacy limits access to posts, not discovery of the group itself.
+        return $query;
     }
 
     public function canView(?User $viewer): bool

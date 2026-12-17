@@ -53,12 +53,16 @@ class Conversation extends Model
 
     public static function between(User $userOne, User $userTwo): ?self
     {
-        $ids = [$userOne->id, $userTwo->id];
-        sort($ids);
-
         return self::query()
-            ->where('user_one_id', $ids[0])
-            ->where('user_two_id', $ids[1])
+            ->where(function ($query) use ($userOne, $userTwo) {
+                $query->where('user_one_id', $userOne->id)
+                    ->where('user_two_id', $userTwo->id);
+            })
+            ->orWhere(function ($query) use ($userOne, $userTwo) {
+                $query->where('user_one_id', $userTwo->id)
+                    ->where('user_two_id', $userOne->id);
+            })
+            ->orderBy('id')
             ->first();
     }
 
