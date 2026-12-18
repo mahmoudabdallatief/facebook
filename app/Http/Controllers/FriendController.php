@@ -274,17 +274,6 @@ class FriendController extends Controller
             $friendship->delete();
         }
 
-        Conversation::query()
-            ->where(function ($query) use ($auth, $user): void {
-                $query->where('user_one_id', $auth->id)
-                    ->where('user_two_id', $user->id);
-            })
-            ->orWhere(function ($query) use ($auth, $user): void {
-                $query->where('user_one_id', $user->id)
-                    ->where('user_two_id', $auth->id);
-            })
-            ->delete();
-
         return back()->with('status', __('app.friend_removed'));
     }
 }
