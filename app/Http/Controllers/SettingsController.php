@@ -283,6 +283,34 @@ class SettingsController extends Controller
                 ->withErrors(['password' => __('app.invalid_password')]);
         }
 
+        // Collect owned entities and content before the database cascades remove their records.
+        $pageIds = $user->pages()->pluck('id');
+        $groupIds = $user->groups()->pluck('id');
+        $postIds = DB::table('posts')
+            ->where('user_id', $user->id)
+            ->orWhereIn('page_id', $pageIds)
+            ->orWhereIn('group_id', $groupIds)
+            ->pluck('id');
+
+        // Deleting a post also cascades to shares that point to it. Include those files too.
+        do {
+            $sharedPostIds = DB::table('posts')->whereIn('original_post_id', $postIds)->pluck('id');
+            $newIds = $sharedPostIds->diff($postIds);
+            $postIds = $postIds->merge($newIds)->unique()->values();
+        } while ($newIds->isNotEmpty());
+
+        $commentIds = DB::table('comments')
+            ->where('user_id', $user->id)
+            ->orWhereIn('post_id', $postIds)
+            ->pluck('id');
+        do {
+            $childCommentIds = DB::table('comments')->whereIn('parent_id', $commentIds)->pluck('id');
+            $newCommentIds = $childCommentIds->diff($commentIds);
+            $commentIds = $commentIds->merge($newCommentIds)->unique()->values();
+        } while ($newCommentIds->isNotEmpty());
+        $ownedPageIds = $pageIds;
+        $ownedGroupIds = $groupIds;
+
         // Collect uploaded files before cascading deletion removes their records.
         $files = collect();
         if ($user->avatar && ! str_starts_with($user->avatar, 'http')) {
@@ -295,11 +323,19 @@ class SettingsController extends Controller
             ]);
         }
 
-        $postIds = $user->posts()->pluck('id');
         $files = $files->merge(PostMedia::query()
             ->whereIn('post_id', $postIds)->whereNotNull('path')->get(['disk', 'path']));
-        $files = $files->merge(MessageMedia::query()
-            ->where('user_id', $user->id)->whereNotNull('path')->get(['disk', 'path']));
+        $conversationIds = DB::table('conversations')
+            ->where('user_one_id', $user->id)->orWhere('user_two_id', $user->id)->pluck('id');
+        $messageIds = DB::table('messages')->whereIn('conversation_id', $conversationIds)->pluck('id');
+        $messageMedia = MessageMedia::query()
+            ->where(function ($query) use ($user, $messageIds): void {
+                $query->where('user_id', $user->id)->orWhereIn('message_id', $messageIds);
+            })
+            ->get(['disk', 'path', 'upload_id']);
+        $files = $files->merge($messageMedia->filter(fn ($media) => $media->path !== '')
+            ->map(fn ($media) => ['disk' => $media->disk, 'path' => $media->path]));
+        $uploadIds = $messageMedia->pluck('upload_id')->filter()->values();
 
         foreach ([$user->pages()->get(), $user->groups()->get()] as $ownedEntities) {
             foreach ($ownedEntities as $entity) {
@@ -311,10 +347,35 @@ class SettingsController extends Controller
             }
         }
 
-        $deleted = DB::transaction(function () use ($user): int {
+        $deleted = DB::transaction(function () use ($user, $postIds, $commentIds, $ownedPageIds, $ownedGroupIds): int {
             // Sessions and reset tokens are not constrained to users by foreign keys.
             DB::table('sessions')->where('user_id', $user->id)->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+
+            // Polymorphic relations do not have foreign keys, so remove them explicitly.
+            DB::table('notifications')
+                ->where('notifiable_type', $user->getMorphClass())
+                ->where('notifiable_id', $user->id)
+                ->delete();
+            if ($postIds->isNotEmpty()) {
+                DB::table('reactions')->where('reactionable_type', (new \App\Models\Post())->getMorphClass())
+                    ->whereIn('reactionable_id', $postIds)->delete();
+            }
+            if ($commentIds->isNotEmpty()) {
+                DB::table('reactions')->where('reactionable_type', (new \App\Models\Comment())->getMorphClass())
+                    ->whereIn('reactionable_id', $commentIds)->delete();
+            }
+            if ($ownedPageIds->isNotEmpty()) {
+                DB::table('reactions')->where('reactionable_type', (new \App\Models\Page())->getMorphClass())
+                    ->whereIn('reactionable_id', $ownedPageIds)->delete();
+            }
+            if ($ownedGroupIds->isNotEmpty()) {
+                DB::table('reactions')->where('reactionable_type', (new \App\Models\Group())->getMorphClass())
+                    ->whereIn('reactionable_id', $ownedGroupIds)->delete();
+            }
+
+            // Page/group posts use nullOnDelete, so delete their content explicitly.
+            DB::table('posts')->whereIn('id', $postIds)->delete();
 
             // Check the affected row count so we don't report success if no user row was deleted.
             return DB::table('users')->where('id', $user->id)->delete();
@@ -326,11 +387,21 @@ class SettingsController extends Controller
         }
 
         foreach ($files->unique(fn ($file) => $file['disk'].':'.$file['path']) as $file) {
+            // A path may have been reused; only delete it when no surviving media row references it.
+            $stillReferenced = DB::table('post_media')->where('disk', $file['disk'])->where('path', $file['path'])->exists()
+                || DB::table('message_media')->where('disk', $file['disk'])->where('path', $file['path'])->exists();
+            if ($stillReferenced) {
+                continue;
+            }
             if ($file['disk'] === 'public_root') {
                 File::delete(public_path($file['path']));
             } else {
                 Storage::disk($file['disk'])->delete($file['path']);
             }
+        }
+
+        foreach ($uploadIds as $uploadId) {
+            Storage::disk('public')->deleteDirectory('uploads/chunks/'.$uploadId);
         }
 
         Auth::logout();
